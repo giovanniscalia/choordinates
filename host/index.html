@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spatialsynth host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<script type="module" src="./main.js"></script>
+</head>
+<body>
+<main class="host">
+  <section class="module stage">
+    <header class="stage-head"><span class="label">spatialsynth</span></header>
+    <!-- un display per strumento, uguale a quello del controller -->
+    <div class="panels" id="panels"></div>
+  </section>
+
+  <aside class="module panel">
+    <!-- logo: metti il file in public/logo.png -->
+    <div class="bezel logo"><div class="lcd logo-lcd">
+      <img src="/logo.png" alt="spatialsynth" onerror="this.remove()">
+      <span class="logo-ph">logo</span>
+    </div></div>
+
+    <div class="p-block grow">
+      <span class="label">players</span>
+      <div class="bezel grow"><div class="lcd players" id="players"></div></div>
+    </div>
+
+    <div class="p-block">
+      <span class="label">bpm</span>
+      <div class="ctl-row">
+        <div class="cell"><button class="key" id="bpmDown">-</button></div>
+        <div class="bezel grow"><div class="lcd ctl-lcd"><span id="bpm">100</span><span class="led-beat" id="beatLed"></span></div></div>
+        <div class="cell"><button class="key" id="bpmUp">+</button></div>
+      </div>
+    </div>
+
+    <div class="p-block">
+      <span class="label">key</span>
+      <div class="ctl-row">
+        <div class="cell"><button class="key" id="keyDown">&lt;</button></div>
+        <div class="bezel grow"><div class="lcd ctl-lcd key-lcd" id="keyNote">A</div></div>
+        <div class="cell"><button class="key" id="keyUp">&gt;</button></div>
+        <div class="cell"><button class="key mode" id="keyMode">major</button></div>
+      </div>
+    </div>
+
+    <div class="p-block">
+      <span class="label">scan to join</span>
+      <div class="slot qr-slot"><canvas id="qr" width="200" height="200"></canvas></div>
+    </div>
+  </aside>
+</main>
+</body>
+</html>

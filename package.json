@@ -1,0 +1,26 @@
+{
+  "name": "spatialsynth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SpatialSynth: il telefono come controller musicale spaziale",
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"node --watch server/index.js\" \"vite\"",
+    "server": "node server/index.js",
+    "web": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "tonal": "^6.5.1",
+    "tone": "^15.1.22"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "concurrently": "^10.0.7",
+    "vite": "^8.3.8"
+  }
+}

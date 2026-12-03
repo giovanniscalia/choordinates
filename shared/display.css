@@ -1,0 +1,24 @@
+/* Display LCD della bussola (controller e pannelli dell'host). */
+.lcd-grid { height: 100%; display: grid; grid-template-rows: auto 1fr; padding: 4px 6px 3px; gap: 2px; }
+.status { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1; white-space: nowrap; overflow: hidden; }
+.status [hidden] { display: none; }
+.status .dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--lcd-px); flex: none; }
+.status .dot.on { background: var(--accent); border-color: var(--accent); }
+.status .sp { flex: 1; }
+.status .sim { background: var(--lcd-px); color: var(--lcd-bg); padding: 0 3px; }
+.lcd-main { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; min-height: 0; }
+.meters { display: flex; gap: 4px; min-height: 0; }
+.meter-col { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 9px; min-height: 0; }
+.meter-col .meter { flex: 1; min-height: 0; width: 100%; }
+.meter-col span { font: 11px/1 var(--font-lcd); }
+.arc { width: 100%; height: 100%; min-height: 0; display: block; }
+.arc text { font-family: var(--font-lcd); fill: var(--lcd-px); }
+.arc .sector { fill: none; stroke: var(--lcd-px); stroke-width: 0.8; transition: fill 60ms linear; }
+.arc .sector.on { fill: var(--lcd-px); }
+.arc .sector.play { fill: var(--accent); }
+.arc .lab-bg { fill: var(--lcd-px); opacity: 0; }
+.arc .lab-bg.on { opacity: 1; }
+.arc text.lab.on { fill: var(--lcd-bg); }
+.arc .steps rect { fill: var(--lcd-px); opacity: 0.18; }
+.arc .steps rect.hit { opacity: 1; }
+.arc .pname { paint-order: stroke; stroke: var(--lcd-bg); stroke-width: 2.5px; stroke-linejoin: round; }

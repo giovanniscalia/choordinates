@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#DCDDDE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>spatialsynth controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<script type="module" src="./main.js"></script>
+</head>
+<body>
+
+<!-- ============ lobby ============ -->
+<main id="lobby" class="screen">
+  <section class="module lobby-body">
+    <header class="lobby-head">
+      <span class="label">spatialsynth</span>
+      <span class="label">controller</span>
+    </header>
+
+    <div class="bezel"><div class="lcd lobby-lcd">
+      <div class="lcd-title">spatial<br>synth</div>
+      <div id="lobbyMsg" class="lcd-msg" hidden></div>
+    </div></div>
+
+    <label class="field"><span class="label">name</span>
+      <input id="nameInput" class="lcd-input" maxlength="8" autocomplete="off" spellcheck="false">
+    </label>
+
+    <div>
+      <span class="label sect">role</span>
+      <div class="roles" id="roles"></div>
+    </div>
+
+    <div id="genreBlock" hidden>
+      <span class="label sect">genre</span>
+      <div class="genres" id="genres"></div>
+    </div>
+
+    <div class="row">
+      <div class="cell"><button class="key wide go" id="btnEnter"><span class="led"></span>enter</button></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ play ============ -->
+<main id="play" class="screen" hidden>
+  <section class="module compass" id="compassModule">
+    <div class="bezel compass-bezel"><div class="lcd" id="lcd"></div></div>
+    <div class="keys">
+      <div class="cell"><button class="key" id="btnCal">cal</button></div>
+      <div class="cell melodic-only"><button class="key" id="btnOctDown">oct -</button></div>
+      <div class="cell melodic-only"><button class="key" id="btnOctUp">oct +</button></div>
+    </div>
+  </section>
+
+  <section class="module padmod">
+    <div class="slot pad" id="pad">
+      <canvas id="trail"></canvas>
+      <div class="xhair h" id="xh"></div>
+      <div class="xhair v" id="xv"></div>
+      <div class="cursor" id="cursor"></div>
+      <span class="pad-label bottom">filter</span>
+      <span class="pad-label left">reverb</span>
+      <div class="pad-msg" id="padMsg"></div>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>
