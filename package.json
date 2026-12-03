@@ -1,9 +1,9 @@
 {
-  "name": "spatialsynth",
+  "name": "choordinates",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SpatialSynth: il telefono come controller musicale spaziale",
+  "description": "Choordinates: il telefono come controller musicale spaziale",
   "scripts": {
     "dev": "concurrently -k -n server,web \"node --watch server/index.js\" \"vite\"",
     "server": "node server/index.js",

@@ -21,7 +21,7 @@ function lanBanner() {
       server.httpServer?.once('listening', () => {
         const ip = lanIps()[0] || 'localhost';
         setTimeout(() => {
-          console.log('\n  SpatialSynth');
+          console.log('\n  Choordinates');
           console.log(`  host (computer):  https://localhost:${PORT}/host/`);
           console.log(`  host (rete):      https://${ip}:${PORT}/host/`);
           console.log(`  controller:       https://${ip}:${PORT}/controller/   (o scansiona il QR sull'host)`);

@@ -1,4 +1,4 @@
-# SpatialSynth
+# Choordinates
 
 Il telefono diventa un controller musicale spaziale: punti il telefono per scegliere un accordo, tocchi per suonarlo, trascini per filtro e riverbero, scuoti per il vibrato. L'audio gira solo sul computer (host).
 
