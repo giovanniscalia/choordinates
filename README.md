@@ -28,7 +28,7 @@ C'è una sola stanza, sempre attiva: chi apre il controller entra lì. Key (nota
 1. Telefono e computer sulla stessa rete Wi-Fi.
 2. Scansiona il QR sull'host e accetta il certificato autofirmato (vedi sotto).
 3. Scegli il ruolo, poi **enter**: qui si chiede il permesso dei sensori. Se lo neghi non si entra.
-4. Tieni il telefono in verticale, schermo verso l'alto, bordo superiore verso l'accordo. Premi **cal** puntando davanti a te: quella direzione diventa il centro dell'arco (alla prima lettura viene calibrato in automatico).
+4. Tieni il telefono in verticale, schermo verso l'alto, bordo superiore verso l'accordo. Premi **center** puntando davanti a te: quella direzione diventa il centro dell'arco (alla prima lettura viene calibrato in automatico).
 
 ## Ruoli
 
@@ -41,7 +41,7 @@ Un giocatore per strumento: se lo strumento scelto è già preso, il controller 
 | lead | come bass (ottava da -2 a +2), due ottave più su, con un timbro in stile Juno (PWM + sub, chorus, delay) |
 | drums | scegli il genere nella lobby; punti una parte del kit (kick, snare, clap, c.hat, o.hat, perc, tom) e tocchi il pad per accenderne o spegnerne il pattern. Il sequencer gira sempre, al bpm dell'host |
 
-Il logo dell'host va in `public/logo.png` (spazio quadrato sopra i giocatori).
+Il logo dell'host va in `public/logo.png` (quadrato, accanto al nome in alto a destra; se manca resta solo il nome).
 
 ## Struttura
 
@@ -71,4 +71,4 @@ Apri l'URL pubblico (https valido) per host e controller. Il QR usa l'indirizzo 
 - **Nessun suono**: clicca una volta sulla pagina host (i browser bloccano l'audio finché non c'è un gesto) e controlla il volume.
 - **"host offline"**: la pagina host deve essere aperta.
 - **Il telefono non raggiunge il computer**: stessa rete Wi-Fi, firewall di macOS che consente Node, niente "isolamento client" sul router (altrimenti usa il tunnel).
-- **Bussola storta su Android**: calibra il magnetometro (movimento a otto) e premi **cal**.
+- **Bussola storta su Android**: calibra il magnetometro (movimento a otto) e premi **center**.

@@ -1,46 +1,55 @@
-// Display LCD della bussola: arco VU meter, ago, meter (flt, rev, vib) e nome di ciò che si punta.
+// Display della bussola: arco a settori, ago, nome di ciò che si punta e meter (filter, reverb, vibrato).
 // L'arco ha tanti settori quanti gli elementi: 7 accordi (harmony), 7 parti (drums), le note della scala (bass, lead).
 // Lo usano il controller (un ago, il proprio) e l'host (un pannello per strumento, un ago per giocatore).
+// Il colore è quello dello strumento (--c, da data-role sulla radice).
 import './display.css';
 import { SECTOR_COUNT, chordsFor } from './chords.js';
 import { DRUM_PARTS, GENRES, STEPS, validGenre } from './drums.js';
 import { polar, sectorPath, svgEl } from './arc.js';
 
-const CX = 100, CY = 100, R0 = 58, R1 = 80, RL = 90;
+const CX = 100, CY = 98, R0 = 60, R1 = 82, RL = 94;
+const GAP = 1.1; // gradi di spazio tra due settori
+const NEEDLE_IN = 50, NEEDLE_OUT = 85; // l'ago copre solo l'anello: il centro resta libero per il nome
 const ME = 'me';
 
 export function createDisplay(root) {
+  root.classList.add('dsp');
   root.innerHTML = `
-    <div class="lcd-grid">
-      <div class="status">
-        <span class="dot st-dot"></span>
-        <span class="st-role">harmony</span><span class="st-oct" hidden></span><span class="sp"></span>
-        <span class="st-sim sim" hidden>sim</span><span class="st-right"></span>
+    <div class="dsp-top">
+      <span class="dot st-dot"></span>
+      <span class="st-role">harmony</span><span class="st-tag"></span>
+      <span class="st-oct chip" hidden></span>
+      <span class="sp"></span>
+      <span class="st-sim chip warn" hidden>sim</span><span class="st-right"></span>
+    </div>
+    <svg class="arc" viewBox="0 -6 200 110" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="dsp-foot">
+      <div class="fx-row">
+        <div class="m" data-m="filter"><span>filter</span><div class="bar"><i></i></div></div>
+        <div class="m" data-m="reverb"><span>reverb</span><div class="bar"><i></i></div></div>
+        <div class="m" data-m="vib"><span>vibrato</span><div class="bar"><i></i></div></div>
       </div>
-      <div class="lcd-main">
-        <div class="meters">
-          <div class="meter-col"><div class="meter" data-m="filter"></div><span>flt</span></div>
-          <div class="meter-col"><div class="meter" data-m="reverb"></div><span>rev</span></div>
-        </div>
-        <svg class="arc" viewBox="0 0 200 112" preserveAspectRatio="xMidYMax meet"></svg>
-        <div class="meters">
-          <div class="meter-col"><div class="meter" data-m="vib"></div><span>vib</span></div>
-        </div>
-      </div>
+      <div class="steps-row"></div>
     </div>`;
   const $ = (sel) => root.querySelector(sel);
 
-  const SEG = 12;
-  const meters = {};
-  root.querySelectorAll('.meter').forEach((m) => {
-    for (let i = 0; i < SEG; i++) m.appendChild(document.createElement('i'));
-    meters[m.dataset.m] = [...m.children];
-  });
-  const lastLit = { filter: -1, reverb: -1, vib: -1 };
+  const bars = {};
+  root.querySelectorAll('.m').forEach((m) => { bars[m.dataset.m] = m.querySelector('i'); });
+  const lastM = { filter: -1, reverb: -1, vib: -1 };
+
+  const stepsRow = $('.steps-row');
+  const steps = [];
+  // 16 step in gruppi da 4 (un quarto per gruppo)
+  let grp = null;
+  for (let i = 0; i < STEPS; i++) {
+    if (i % 4 === 0) grp = stepsRow.appendChild(document.createElement('div'));
+    steps.push(grp.appendChild(document.createElement('i')));
+  }
 
   const svg = $('.arc');
+  svgEl('line', { class: 'base', x1: CX - R1 - 6, y1: CY, x2: CX + R1 + 6, y2: CY }, svg);
   const arcG = svgEl('g', {}, svg);
-  let sectors = [], labels = [], labBg = [], labX = [];
+  let sectors = [], labels = [];
   let count = 0;
 
   /** Ridisegna l'arco con n settori (solo se cambia il numero). */
@@ -48,60 +57,34 @@ export function createDisplay(root) {
     if (n === count) return;
     count = n;
     arcG.replaceChildren();
-    sectors = []; labels = []; labBg = []; labX = [];
+    sectors = []; labels = [];
     const deg = 180 / n;
     for (let i = 0; i < n; i++) {
-      sectors.push(svgEl('path', { class: 'sector', d: sectorPath(CX, CY, R0, R1, i * deg, (i + 1) * deg) }, arcG));
-    }
-    // tacche: confini dei settori e tacche minori
-    for (let i = 0; i <= n; i++) {
-      const [x0, y0] = polar(CX, CY, R1, i * deg), [x1, y1] = polar(CX, CY, R1 + 4, i * deg);
-      svgEl('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#1E2427', 'stroke-width': 0.8 }, arcG);
-    }
-    for (let i = 0; i < n; i++) for (let k = 1; k < 4; k++) {
-      const a = i * deg + (k * deg) / 4;
-      const [x0, y0] = polar(CX, CY, R1, a), [x1, y1] = polar(CX, CY, R1 + 2, a);
-      svgEl('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#1E2427', 'stroke-width': 0.5 }, arcG);
+      const a0 = i * deg + (i ? GAP / 2 : 0), a1 = (i + 1) * deg - (i < n - 1 ? GAP / 2 : 0);
+      sectors.push(svgEl('path', { class: 'sector', d: sectorPath(CX, CY, R0, R1, a0, a1) }, arcG));
     }
     for (let i = 0; i < n; i++) {
-      const [x, y] = polar(CX, CY, RL + 2, (i + 0.5) * deg);
-      labBg.push(svgEl('rect', { class: 'lab-bg', x: x - 9, y: y - 6, width: 18, height: 9 }, arcG));
-      labels.push(svgEl('text', { class: 'lab', x, y: y + 2, 'text-anchor': 'middle', 'font-size': 10 }, arcG));
-      labX.push(x);
+      const [x, y] = polar(CX, CY, RL, (i + 0.5) * deg);
+      labels.push(svgEl('text', { class: 'lab', x: x.toFixed(2), y: (y + 3).toFixed(2), 'text-anchor': 'middle', 'font-size': 9 }, arcG));
     }
   }
   buildArc(SECTOR_COUNT);
 
-  // testo dell'etichetta + sfondo largo quanto serve (es. "B♭m7")
-  function setLabel(k, text) {
-    labels[k].textContent = text;
-    const w = Math.max(18, text.length * 5 + 4);
-    labBg[k].setAttribute('x', (labX[k] - w / 2).toFixed(2));
-    labBg[k].setAttribute('width', w);
-  }
-  // nome (grande) e grado
-  const nameT = svgEl('text', { x: 92, y: 92, 'text-anchor': 'middle', 'font-size': 30 }, svg);
-  const degT = svgEl('text', { x: 118, y: 92, 'text-anchor': 'start', 'font-size': 11 }, svg);
-  // drums: i 16 step del pattern puntato, in gruppi da 4
-  const stepsG = svgEl('g', { class: 'steps' }, svg);
-  const steps = [];
-  for (let i = 0; i < STEPS; i++) {
-    const x = 64 + i * 4.2 + Math.floor(i / 4) * 1.6;
-    steps.push(svgEl('rect', { x: x.toFixed(2), y: 55, width: 3.2, height: 4 }, stepsG));
-  }
+  // nome (grande) e grado, al centro dell'arco
+  const nameT = svgEl('text', { class: 'name', x: 100, y: 90, 'text-anchor': 'middle', 'font-size': 30 }, svg);
+  const degT = svgEl('text', { class: 'deg', x: 118, y: 90, 'text-anchor': 'start', 'font-size': 10 }, svg);
 
   // aghi: uno solo sul controller, uno per giocatore sull'host
   const needleLayer = svgEl('g', {}, svg);
-  svgEl('circle', { cx: CX, cy: CY, r: 4, fill: '#FF5B1A' }, svg);
-  svgEl('circle', { cx: CX, cy: CY, r: 1.3, fill: '#C8D3D6' }, svg);
-  const needles = new Map(); // id -> { g, label, target, shown }
+  const needles = new Map(); // id -> { g, lab, target, shown }
 
-  function addNeedle(id, color = '#FF5B1A', label = '') {
+  function addNeedle(id, color = '', label = '') {
     const g = svgEl('g', {}, needleLayer);
-    // bordo scuro sotto il colore: si vede anche l'ago chiaro sull'LCD
-    if (color !== '#FF5B1A') svgEl('line', { x1: CX, y1: CY, x2: CX, y2: CY - 78, stroke: '#1E2427', 'stroke-width': 3.2 }, g);
-    svgEl('line', { x1: CX, y1: CY, x2: CX, y2: CY - 77, stroke: color, 'stroke-width': 1.8 }, g);
-    const lab = label ? svgEl('text', { class: 'pname', 'text-anchor': 'middle', 'font-size': 8 }, needleLayer) : null;
+    // bordo scuro sotto: l'ago si vede anche sul settore pieno dello stesso colore
+    svgEl('line', { class: 'tip-edge', x1: CX, y1: CY - NEEDLE_IN, x2: CX, y2: CY - NEEDLE_OUT }, g);
+    const tip = svgEl('line', { class: 'tip', x1: CX, y1: CY - NEEDLE_IN, x2: CX, y2: CY - NEEDLE_OUT }, g);
+    tip.style.stroke = color || 'var(--c)';
+    const lab = label ? svgEl('text', { class: 'pname', 'text-anchor': 'middle', 'font-size': 7 }, needleLayer) : null;
     if (lab) lab.textContent = label;
     const n = { g, lab, target: 90, shown: 90 };
     needles.set(id, n);
@@ -119,36 +102,46 @@ export function createDisplay(root) {
   let mode = 'chords', genre = null, active = new Set();
   let chords = chordsFor(null);
 
-  // chords: il settore puntato è pieno, quello che suona è arancione.
-  // drums: pieni i settori accesi, etichetta invertita su quello puntato.
+  // nome e grado affiancati e centrati insieme (larghezze misurate, stimate se il display è nascosto)
+  function placeName(name, deg, fs) {
+    nameT.textContent = name;
+    degT.textContent = deg;
+    nameT.setAttribute('font-size', fs);
+    const wn = nameT.getComputedTextLength() || name.length * fs * 0.55;
+    const wd = degT.getComputedTextLength() || deg.length * 10 * 0.6;
+    const x0 = 100 - (wn + 4 + wd) / 2;
+    nameT.setAttribute('x', (x0 + wn / 2).toFixed(1));
+    degT.setAttribute('x', (x0 + wn + 4).toFixed(1));
+  }
+
+  // chords: il settore puntato è evidenziato, quello che suona è pieno.
+  // drums: evidenziati i settori accesi, contorno su quello puntato.
   function render() {
     const i = sector;
     const drums = mode === 'drums';
     sectors.forEach((s, k) => {
-      s.classList.toggle('on', i >= 0 && (drums ? active.has(k) : k === i));
+      s.classList.toggle('on', k === i);
+      s.classList.toggle('act', drums && active.has(k));
       s.classList.toggle('play', !drums && playing.has(k));
     });
     labels.forEach((l, k) => l.classList.toggle('on', k === i));
-    labBg.forEach((l, k) => l.classList.toggle('on', k === i));
-    if (i < 0 || i >= count) { nameT.textContent = ''; degT.textContent = ''; return; }
+    if (i < 0 || i >= count) {
+      nameT.textContent = ''; degT.textContent = '';
+      steps.forEach((r) => r.removeAttribute('class'));
+      return;
+    }
     if (drums) {
       const part = DRUM_PARTS[i];
-      nameT.textContent = part?.name || '';
-      degT.textContent = active.has(i) ? 'on' : 'off';
+      const on = active.has(i);
+      placeName(part?.name || '', on ? 'on' : 'off', 24);
+      degT.classList.toggle('lit', on);
       const pat = (part && GENRES[genre].patterns[part.key]) || '';
-      steps.forEach((r, k) => r.setAttribute('class', pat[k] && pat[k] !== '.' ? 'hit' : ''));
+      steps.forEach((r, k) => r.setAttribute('class', pat[k] === 'X' ? 'acc' : pat[k] && pat[k] !== '.' ? 'hit' : ''));
+      stepsRow.classList.toggle('live', on);
     } else {
       const { display, degree } = chords[i];
-      nameT.textContent = display;
-      degT.textContent = degree;
-      const fs = display.length <= 2 ? 30 : display.length <= 4 ? 24 : 19;
-      nameT.setAttribute('font-size', fs);
-      // nome e grado affiancati e centrati insieme (larghezze misurate, stimate se il display è nascosto)
-      const wn = nameT.getComputedTextLength() || display.length * fs * 0.42;
-      const wd = degT.getComputedTextLength() || degree.length * 11 * 0.42;
-      const x0 = 100 - (wn + 3 + wd) / 2;
-      nameT.setAttribute('x', (x0 + wn / 2).toFixed(1));
-      degT.setAttribute('x', (x0 + wn + 3).toFixed(1));
+      degT.classList.remove('lit');
+      placeName(display, degree, display.length <= 2 ? 34 : display.length <= 4 ? 27 : 22);
     }
   }
 
@@ -162,22 +155,17 @@ export function createDisplay(root) {
     mode = m;
     genre = validGenre(g);
     const drums = m === 'drums';
+    root.classList.toggle('drums', drums);
     buildArc(drums ? SECTOR_COUNT : chords.length);
-    for (let k = 0; k < count; k++) setLabel(k, drums ? DRUM_PARTS[k]?.short || '' : chords[k].display);
-    stepsG.style.display = drums ? '' : 'none';
-    nameT.setAttribute('font-size', drums ? 22 : 30);
-    nameT.setAttribute('x', drums ? 100 : 92);
-    nameT.setAttribute('y', drums ? 80 : 92);
-    degT.setAttribute('x', drums ? 100 : 118);
-    degT.setAttribute('text-anchor', drums ? 'middle' : 'start');
+    for (let k = 0; k < count; k++) labels[k].textContent = drums ? DRUM_PARTS[k]?.short || '' : chords[k].display;
     render();
   }
 
   function setMeter(name, v) {
-    const lit = Math.round(Math.min(1, Math.max(0, v)) * SEG);
-    if (lit === lastLit[name]) return;
-    lastLit[name] = lit;
-    meters[name].forEach((el, i) => el.classList.toggle('on', i < lit));
+    const q = Math.round(Math.min(1, Math.max(0, v)) * 100);
+    if (q === lastM[name]) return;
+    lastM[name] = q;
+    bars[name].style.transform = `scaleX(${q / 100})`;
   }
 
   return {
@@ -187,7 +175,12 @@ export function createDisplay(root) {
     setNeedles(list) {
       const ids = new Set(list.map((p) => p.id));
       for (const id of [...needles.keys()]) if (!ids.has(id)) removeNeedle(id);
-      for (const p of list) if (!needles.has(p.id)) addNeedle(p.id, p.color, p.label);
+      for (const p of list) {
+        const n = needles.get(p.id);
+        // colore o nome cambiati: si rifà l'ago
+        if (n && (n.color !== p.color || (n.lab?.textContent || '') !== p.label)) removeNeedle(p.id);
+        if (!needles.has(p.id)) Object.assign(addNeedle(p.id, p.color, p.label), { color: p.color, target: n?.target ?? 90, shown: n?.shown ?? 90 });
+      }
     },
     setSector,
     setMode,
@@ -204,10 +197,12 @@ export function createDisplay(root) {
         $('.st-oct').textContent = `oct ${octave > 0 ? '+' : ''}${octave}`;
       }
       if (role !== undefined) {
-        $('.st-role').textContent = tag || role;
-        // lo scuotimento (vibrato) agisce solo su harmony; filtro e riverbero non esistono nelle drums
-        $('[data-m="vib"]').closest('.meters').style.visibility = role === 'harmony' ? '' : 'hidden';
-        $('[data-m="filter"]').closest('.meters').style.visibility = role === 'drums' ? 'hidden' : '';
+        root.dataset.role = role;
+        $('.st-role').textContent = role;
+      }
+      if (tag !== undefined || role !== undefined) {
+        const r = root.dataset.role || '';
+        $('.st-tag').textContent = (tag || '').replace(new RegExp(`^${r}\\s*`), '');
       }
       if (bpm !== undefined) $('.st-right').textContent = `${Math.round(bpm)} bpm`;
       if (right !== undefined) $('.st-right').textContent = right;
@@ -219,9 +214,9 @@ export function createDisplay(root) {
         n.shown += (n.target - n.shown) * 0.4;
         n.g.setAttribute('transform', `rotate(${(n.shown - 90).toFixed(2)} ${CX} ${CY})`);
         if (n.lab) {
-          const [x, y] = polar(CX, CY, 70, n.shown);
+          const [x, y] = polar(CX, CY, 71, n.shown);
           n.lab.setAttribute('x', x.toFixed(1));
-          n.lab.setAttribute('y', (y + 3).toFixed(1));
+          n.lab.setAttribute('y', (y + 2.5).toFixed(1));
         }
       }
     },

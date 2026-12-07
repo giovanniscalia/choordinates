@@ -1,0 +1,82 @@
+/* Tema condiviso (host e controller): palco scuro, un colore per strumento.
+   --c è il colore dello strumento corrente: lo impostano gli elementi con data-role. */
+:root {
+  --bg: #0A0B0D;
+  --panel: #131518;
+  --panel-2: #1A1D21;
+  --raise: #22262B;
+  --line: #2A2F36;
+  --line-2: #3A4049;
+  --muted: #7D858F;
+  --dim: #4E555E;
+  --text: #EEF0F3;
+
+  --harmony: #FF7A2F;
+  --bass: #4D8DFF;
+  --lead: #E062FF;
+  --drums: #B9F03C;
+  --c: var(--text);
+
+  --font: 'Space Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --r: 18px;
+  --press: 90ms;
+}
+[data-role="harmony"] { --c: var(--harmony); }
+[data-role="bass"] { --c: var(--bass); }
+[data-role="lead"] { --c: var(--lead); }
+[data-role="drums"] { --c: var(--drums); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.2 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* etichetta piccola maiuscola */
+.eyebrow {
+  font: 500 11px/1 var(--font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wordmark { font: 700 22px/1 var(--font); letter-spacing: -0.02em; }
+.wordmark b { color: var(--harmony); font-weight: 700; }
+
+/* pulsante */
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--line-2);
+  background: var(--raise);
+  color: var(--text);
+  font: 500 14px/1 var(--font);
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--press) ease-out, background-color 120ms, border-color 120ms;
+}
+.btn:hover { border-color: var(--muted); }
+.btn:active, .btn.down { transform: scale(0.96); background: var(--panel-2); }
+.btn:disabled { opacity: 0.3; pointer-events: none; }
+.btn.icon { width: 40px; padding: 0; font: 500 18px/1 var(--mono); }
+.btn.primary { background: var(--c); border-color: var(--c); color: #0A0B0D; font-weight: 700; }
+.btn.primary:active { filter: brightness(0.9); }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; }
+.dot.on { background: #3DDC84; box-shadow: 0 0 8px #3DDC8499; }

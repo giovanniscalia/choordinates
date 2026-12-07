@@ -34,7 +34,7 @@ export function createPad(el, cb) {
     const now = performance.now();
     trail = trail.filter((p) => now - p.t < TRAIL_MS);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#FF5B1A';
+    ctx.strokeStyle = getComputedStyle(el).getPropertyValue('--c').trim() || '#fff';
     for (let i = 1; i < trail.length; i++) {
       const a = trail[i - 1], b = trail[i];
       ctx.globalAlpha = Math.max(0, 1 - (now - b.t) / TRAIL_MS);
@@ -79,6 +79,7 @@ export function createPad(el, cb) {
     sx = p.px; sy = p.py; fxMode = false;
     place(p);
     cursor.classList.add('show');
+    el.classList.add('touching');
     trail = [{ x: p.px, y: p.py, t: performance.now() }];
     kick();
     if (role === 'drums') cb.drumToggle();
@@ -100,6 +101,7 @@ export function createPad(el, cb) {
     if (e.pointerId !== active) return;
     active = null;
     cursor.classList.remove('show');
+    el.classList.remove('touching');
     if (role !== 'drums') { cb.stop(); if (fxMode) cb.fxEnd(); }
     fxMode = false;
     setFxVisual(false);
@@ -119,7 +121,7 @@ export function createPad(el, cb) {
     },
     /** drums: parte puntata e stato on/off al centro del pad */
     setDrumMessage(name, on) {
-      $('#padMsg').innerHTML = `<b class="${on ? 'on' : ''}">${name}</b><small>${on ? 'on' : 'off'} · tap to toggle</small>`;
+      $('#padMsg').innerHTML = `<b class="${on ? 'on' : ''}">${name}</b><small><i>${on ? 'on' : 'off'}</i>tap to toggle</small>`;
     },
   };
 }

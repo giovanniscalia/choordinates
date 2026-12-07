@@ -3,70 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#DCDDDE">
+<meta name="theme-color" content="#0A0B0D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>choordinates controller</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="module" src="./main.js"></script>
 </head>
-<body>
+<body data-role="harmony">
 
 <!-- ============ lobby ============ -->
 <main id="lobby" class="screen">
-  <section class="module lobby-body">
-    <header class="lobby-head">
-      <span class="label">choordinates</span>
-      <span class="label">controller</span>
-    </header>
+  <header class="lobby-head">
+    <div class="wordmark">choor<b>dinates</b></div>
+    <p class="lead-text">Point your phone to pick, tap to play.</p>
+  </header>
 
-    <div class="bezel"><div class="lcd lobby-lcd">
-      <div class="lcd-title">choor<br>dinates</div>
-      <div id="lobbyMsg" class="lcd-msg" hidden></div>
-    </div></div>
+  <label class="field">
+    <span class="eyebrow">your name</span>
+    <input id="nameInput" class="input" maxlength="8" autocomplete="off" spellcheck="false">
+  </label>
 
-    <label class="field"><span class="label">name</span>
-      <input id="nameInput" class="lcd-input" maxlength="8" autocomplete="off" spellcheck="false">
-    </label>
+  <div class="field">
+    <span class="eyebrow">instrument</span>
+    <div class="roles" id="roles"></div>
+  </div>
 
-    <div>
-      <span class="label sect">role</span>
-      <div class="roles" id="roles"></div>
-    </div>
+  <div class="field" id="genreBlock" hidden>
+    <span class="eyebrow">genre</span>
+    <div class="genres" id="genres"></div>
+  </div>
 
-    <div id="genreBlock" hidden>
-      <span class="label sect">genre</span>
-      <div class="genres" id="genres"></div>
-    </div>
+  <ol class="howto">
+    <li><span><b>point</b> the top edge of the phone to pick a chord, note or drum</span></li>
+    <li><span><b>tap</b> the pad to play it</span></li>
+    <li><span><b>drag</b> for filter and reverb, <b>shake</b> for vibrato</span></li>
+  </ol>
 
-    <div class="row">
-      <div class="cell"><button class="key wide go" id="btnEnter"><span class="led"></span>enter</button></div>
-    </div>
-  </section>
+  <div class="lobby-foot">
+    <div id="lobbyMsg" class="lobby-msg" hidden></div>
+    <button class="btn primary go" id="btnEnter">join</button>
+  </div>
 </main>
 
 <!-- ============ play ============ -->
 <main id="play" class="screen" hidden>
-  <section class="module compass" id="compassModule">
-    <div class="bezel compass-bezel"><div class="lcd" id="lcd"></div></div>
+  <section class="card compass" id="compassModule">
+    <div class="compass-dsp" id="lcd"></div>
     <div class="keys">
-      <div class="cell"><button class="key" id="btnCal">cal</button></div>
-      <div class="cell melodic-only"><button class="key" id="btnOctDown">oct -</button></div>
-      <div class="cell melodic-only"><button class="key" id="btnOctUp">oct +</button></div>
+      <button class="btn" id="btnCal">center</button>
+      <div class="oct melodic-only">
+        <button class="btn icon" id="btnOctDown" aria-label="octave down">−</button>
+        <span class="eyebrow">oct</span>
+        <button class="btn icon" id="btnOctUp" aria-label="octave up">+</button>
+      </div>
     </div>
   </section>
 
-  <section class="module padmod">
-    <div class="slot pad" id="pad">
-      <canvas id="trail"></canvas>
-      <div class="xhair h" id="xh"></div>
-      <div class="xhair v" id="xv"></div>
-      <div class="cursor" id="cursor"></div>
-      <span class="pad-label bottom">filter</span>
-      <span class="pad-label left">reverb</span>
-      <div class="pad-msg" id="padMsg"></div>
-    </div>
+  <section class="pad" id="pad">
+    <canvas id="trail"></canvas>
+    <div class="xhair h" id="xh"></div>
+    <div class="xhair v" id="xv"></div>
+    <div class="cursor" id="cursor"></div>
+    <div class="pad-hint"><strong>hold to play</strong><span>drag to shape the sound</span></div>
+    <span class="pad-label bottom">filter →</span>
+    <span class="pad-label left">reverb →</span>
+    <div class="pad-msg" id="padMsg"></div>
   </section>
 </main>
 

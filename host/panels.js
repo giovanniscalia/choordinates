@@ -15,8 +15,9 @@ export function createPanels(container) {
 
   for (const role of ROLES) {
     const el = document.createElement('div');
-    el.className = 'bezel panel-bezel empty';
-    el.innerHTML = '<div class="lcd panel-lcd"></div>';
+    el.className = 'card panel empty';
+    el.dataset.role = role;
+    el.innerHTML = '<div></div><div class="wait"><strong>waiting for a player</strong><span>scan the code and pick ' + role + '</span></div>';
     container.appendChild(el);
     const d = createDisplay(el.firstChild);
     d.setMode(role === 'drums' ? 'drums' : 'chords', 'trap');
@@ -47,7 +48,7 @@ export function createPanels(container) {
         while (usedSlots.has(slot)) slot++;
         usedSlots.add(slot);
         p = {
-          id: info.id, slot, color: PLAYER_COLORS[slot % PLAYER_COLORS.length],
+          id: info.id, slot, color: '',
           angle: 90, sector: -1, octave: 0, playing: null, drums: new Set(),
           fx: { ...NEUTRAL_FX[info.role] }, fxFrom: null, fxActive: false, shake: 0,
         };
@@ -57,10 +58,12 @@ export function createPanels(container) {
     }
     for (const panel of panels.values()) {
       const mine = list.filter((q) => q.role === panel.role).map((q) => players.get(q.id));
+      // il primo giocatore dello strumento ha il suo colore, gli altri colori neutri
+      mine.forEach((q, k) => { q.color = k ? PLAYER_COLORS[(k - 1) % PLAYER_COLORS.length] : `var(--${panel.role})`; });
       panel.d.setNeedles(mine.map((q) => ({ id: q.id, color: q.color, label: mine.length > 1 ? q.name : '' })));
       if (!mine.some((q) => q.id === panel.focus)) panel.focus = mine[0]?.id ?? null;
       panel.el.classList.toggle('empty', !mine.length);
-      panel.d.setStatus({ connected: mine.length > 0, right: mine.length ? mine.map((q) => q.name).join(' ') : 'no player' });
+      panel.d.setStatus({ connected: mine.length > 0, right: mine.length ? mine.map((q) => q.name).join(' · ') : '' });
       refreshPanel(panel);
     }
     return new Map([...players].map(([id, p]) => [id, p.color]));
@@ -90,6 +93,7 @@ export function createPanels(container) {
   function refreshPlaying(panel) {
     const on = [...players.values()].filter((q) => q.role === panel.role && q.playing !== null).map((q) => q.playing);
     panel.d.setPlaying(on);
+    panel.el.classList.toggle('live', on.length > 0 || (panel.role === 'drums' && players.get(panel.focus)?.drums.size > 0));
   }
 
   return {
@@ -132,6 +136,7 @@ export function createPanels(container) {
       if (!p) return;
       p.drums = new Set(parts);
       if (panels.get(p.role).focus === id) panels.get(p.role).d.setActive(p.drums);
+      refreshPlaying(panels.get(p.role));
     },
     frame(t = performance.now()) {
       for (const panel of panels.values()) {

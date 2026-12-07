@@ -1,4 +1,4 @@
-import '../shared/te.css';
+import '../shared/theme.css';
 import './style.css';
 import { MSG } from '../shared/messages.js';
 import { ROLES, NEUTRAL_FX, SEND_HZ, FX_RESET_S, clamp, clamp01 } from '../shared/constants.js';
@@ -47,31 +47,39 @@ function lobbyMsg(t) {
   $('#lobbyMsg').hidden = !t;
 }
 
+const ROLE_HINT = {
+  harmony: 'seventh chords of the key',
+  bass: 'low notes, one octave',
+  lead: 'melody, juno-style synth',
+  drums: 'toggle the kit patterns',
+};
 ROLES.forEach((r) => {
   const b = document.createElement('button');
-  b.className = 'key'; b.dataset.role = r;
-  b.innerHTML = `<span class="led"></span>${r}`;
+  b.className = 'role'; b.dataset.role = r;
+  b.innerHTML = `<b>${r}</b><small>${ROLE_HINT[r] || ''}</small>`;
   b.addEventListener('click', () => selectRole(r));
   $('#roles').appendChild(b);
 });
 function selectRole(r) {
   S.role = r;
-  document.querySelectorAll('#roles .key').forEach((b) => b.classList.toggle('sel', b.dataset.role === r));
+  document.querySelectorAll('#roles .role').forEach((b) => b.classList.toggle('sel', b.dataset.role === r));
   $('#genreBlock').hidden = r !== 'drums';
+  document.body.dataset.role = r;
+  $('#btnEnter').textContent = `join as ${r}`;
 }
 selectRole('harmony');
 
 GENRE_KEYS.forEach((g) => {
   const b = document.createElement('button');
-  b.className = 'key'; b.dataset.genre = g;
-  b.innerHTML = `<span class="led"></span>${GENRES[g].label}`;
+  b.className = 'btn genre'; b.dataset.genre = g;
+  b.textContent = GENRES[g].label;
   b.addEventListener('click', () => selectGenre(g));
   $('#genres').appendChild(b);
 });
 function selectGenre(g) {
   S.genre = validGenre(g);
   store.set('ss-genre', S.genre);
-  document.querySelectorAll('#genres .key').forEach((b) => b.classList.toggle('sel', b.dataset.genre === S.genre));
+  document.querySelectorAll('#genres .genre').forEach((b) => b.classList.toggle('sel', b.dataset.genre === S.genre));
 }
 selectGenre(store.get('ss-genre'));
 
@@ -181,6 +189,7 @@ function startPlay() {
 function setupRole() {
   const role = S.role;
   pad.setRole(role);
+  document.body.dataset.role = role;
   $('#play').classList.toggle('melodic', melodic());
   if (!melodic()) tracker.setCount(SECTOR_COUNT);
   display.setMode(role === 'drums' ? 'drums' : 'chords', S.genre);
@@ -249,7 +258,7 @@ function setOctave(o) {
 }
 $('#btnOctDown').addEventListener('click', () => setOctave(S.octave - 1));
 $('#btnOctUp').addEventListener('click', () => setOctave(S.octave + 1));
-document.addEventListener('click', (e) => e.target.closest?.('.key') && e.target.blur?.());
+document.addEventListener('click', (e) => e.target.closest?.('.btn, .role') && e.target.blur?.());
 
 // ---- fallback desktop ----
 const compassModule = $('#compassModule');

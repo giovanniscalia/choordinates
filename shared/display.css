@@ -1,24 +1,56 @@
-/* Display LCD della bussola (controller e pannelli dell'host). */
-.lcd-grid { height: 100%; display: grid; grid-template-rows: auto 1fr; padding: 4px 6px 3px; gap: 2px; }
-.status { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1; white-space: nowrap; overflow: hidden; }
-.status [hidden] { display: none; }
-.status .dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--lcd-px); flex: none; }
-.status .dot.on { background: var(--accent); border-color: var(--accent); }
-.status .sp { flex: 1; }
-.status .sim { background: var(--lcd-px); color: var(--lcd-bg); padding: 0 3px; }
-.lcd-main { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; min-height: 0; }
-.meters { display: flex; gap: 4px; min-height: 0; }
-.meter-col { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 9px; min-height: 0; }
-.meter-col .meter { flex: 1; min-height: 0; width: 100%; }
-.meter-col span { font: 11px/1 var(--font-lcd); }
-.arc { width: 100%; height: 100%; min-height: 0; display: block; }
-.arc text { font-family: var(--font-lcd); fill: var(--lcd-px); }
-.arc .sector { fill: none; stroke: var(--lcd-px); stroke-width: 0.8; transition: fill 60ms linear; }
-.arc .sector.on { fill: var(--lcd-px); }
-.arc .sector.play { fill: var(--accent); }
-.arc .lab-bg { fill: var(--lcd-px); opacity: 0; }
-.arc .lab-bg.on { opacity: 1; }
-.arc text.lab.on { fill: var(--lcd-bg); }
-.arc .steps rect { fill: var(--lcd-px); opacity: 0.18; }
-.arc .steps rect.hit { opacity: 1; }
-.arc .pname { paint-order: stroke; stroke: var(--lcd-bg); stroke-width: 2.5px; stroke-linejoin: round; }
+/* Display della bussola (controller e pannelli dell'host). Il colore viene da --c (data-role). */
+.dsp {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 12px 14px 12px;
+  min-height: 0;
+}
+
+/* riga di stato */
+.dsp-top { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; font-size: 13px; }
+.dsp-top .st-role { font-weight: 700; color: var(--c); text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
+.dsp-top .st-tag { color: var(--muted); }
+.dsp-top .sp { flex: 1; }
+.dsp-top .st-right { color: var(--muted); font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.chip {
+  font: 500 11px/1 var(--mono); color: var(--text);
+  border: 1px solid var(--line-2); border-radius: 6px; padding: 3px 6px;
+}
+.chip.warn { color: #0A0B0D; background: #FFC53D; border-color: #FFC53D; }
+
+/* arco */
+.arc { width: 100%; height: 100%; min-height: 0; display: block; overflow: visible; }
+.arc .sector { fill: var(--panel-2); stroke: var(--line); stroke-width: 0.6; transition: fill 80ms linear, stroke 80ms linear; }
+.arc .sector.act { fill: color-mix(in srgb, var(--c) 38%, var(--panel-2)); }
+.arc .sector.on { fill: color-mix(in srgb, var(--c) 22%, var(--panel-2)); stroke: var(--c); stroke-width: 1.2; }
+.arc .sector.act.on { fill: color-mix(in srgb, var(--c) 55%, var(--panel-2)); }
+.arc .sector.play { fill: var(--c); stroke: var(--c); }
+.arc .lab { font-family: var(--font); font-weight: 500; fill: var(--muted); transition: fill 80ms linear; }
+.arc .lab.on { fill: var(--text); font-weight: 700; }
+.arc .name { font-family: var(--font); font-weight: 700; fill: var(--text); letter-spacing: -0.02em; }
+.arc .deg { font-family: var(--mono); fill: var(--muted); }
+.arc .deg.lit { fill: var(--c); }
+.arc .tip-edge { stroke: var(--bg); stroke-width: 4.6; stroke-linecap: round; }
+.arc .tip { stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--c) 70%, transparent)); }
+.arc .pname { font-family: var(--mono); font-weight: 500; fill: var(--text); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+.arc .base { stroke: var(--line); stroke-width: 0.6; }
+
+/* piede: meter orizzontali (harmony, bass, lead) o i 16 step (drums) */
+.dsp-foot { display: grid; gap: 8px; min-height: 0; }
+.fx-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; }
+.m { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; min-width: 0; }
+.m > span { font: 500 10px/1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.bar { height: 6px; border-radius: 3px; background: var(--raise); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--c); border-radius: 3px; transform-origin: left; transform: scaleX(0); transition: transform 60ms linear; }
+.steps-row { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 14px; }
+.steps-row > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.steps-row i { display: block; border-radius: 3px; background: var(--raise); }
+.steps-row i.hit { background: color-mix(in srgb, var(--c) 45%, var(--raise)); }
+.steps-row i.acc { background: color-mix(in srgb, var(--c) 75%, var(--raise)); }
+.steps-row.live i.hit, .steps-row.live i.acc { background: var(--c); }
+
+.dsp.drums .fx-row { display: none; }
+.dsp.drums .steps-row { display: grid; }
+.dsp:not([data-role="harmony"]) [data-m="vib"] { visibility: hidden; }

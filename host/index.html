@@ -6,52 +6,60 @@
 <title>choordinates host</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="module" src="./main.js"></script>
 </head>
 <body>
 <main class="host">
-  <section class="module stage">
-    <header class="stage-head"><span class="label">choordinates</span></header>
-    <!-- un display per strumento, uguale a quello del controller -->
-    <div class="panels" id="panels"></div>
-  </section>
+  <!-- un pannello per strumento, con lo stesso display del controller -->
+  <section class="panels" id="panels"></section>
 
-  <aside class="module panel">
-    <!-- logo: metti il file in public/logo.png -->
-    <div class="bezel logo"><div class="lcd logo-lcd">
-      <img src="/logo.png" alt="choordinates" onerror="this.remove()">
-      <span class="logo-ph">logo</span>
-    </div></div>
-
-    <div class="p-block grow">
-      <span class="label">players</span>
-      <div class="bezel grow"><div class="lcd players" id="players"></div></div>
-    </div>
-
-    <div class="p-block">
-      <span class="label">bpm</span>
-      <div class="ctl-row">
-        <div class="cell"><button class="key" id="bpmDown">-</button></div>
-        <div class="bezel grow"><div class="lcd ctl-lcd"><span id="bpm">100</span><span class="led-beat" id="beatLed"></span></div></div>
-        <div class="cell"><button class="key" id="bpmUp">+</button></div>
+  <aside class="side">
+    <header class="brand">
+      <!-- logo: metti il file in public/logo.png (se manca resta il nome) -->
+      <div class="logo"><img src="/logo.png" alt="" onerror="this.parentNode.remove()"></div>
+      <div>
+        <div class="wordmark">choor<b>dinates</b></div>
+        <div class="eyebrow tagline">point · tap · play</div>
       </div>
-    </div>
+    </header>
 
-    <div class="p-block">
-      <span class="label">key</span>
-      <div class="ctl-row">
-        <div class="cell"><button class="key" id="keyDown">&lt;</button></div>
-        <div class="bezel grow"><div class="lcd ctl-lcd key-lcd" id="keyNote">A</div></div>
-        <div class="cell"><button class="key" id="keyUp">&gt;</button></div>
-        <div class="cell"><button class="key mode" id="keyMode">major</button></div>
+    <section class="card session">
+      <div class="s-block">
+        <span class="eyebrow">key</span>
+        <div class="s-row">
+          <button class="btn icon" id="keyDown" aria-label="key down">‹</button>
+          <div class="s-value"><span id="keyNote">A</span></div>
+          <button class="btn icon" id="keyUp" aria-label="key up">›</button>
+        </div>
+        <button class="btn mode" id="keyMode">major</button>
       </div>
-    </div>
+      <div class="s-sep"></div>
+      <div class="s-block">
+        <span class="eyebrow">tempo</span>
+        <div class="s-row">
+          <button class="btn icon" id="bpmDown" aria-label="bpm down">−</button>
+          <div class="s-value mono"><span id="bpm">100</span></div>
+          <button class="btn icon" id="bpmUp" aria-label="bpm up">+</button>
+        </div>
+        <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
 
-    <div class="p-block">
-      <span class="label">scan to join</span>
-      <div class="slot qr-slot"><canvas id="qr" width="200" height="200"></canvas></div>
-    </div>
+    <section class="card players-card">
+      <div class="card-head"><span class="eyebrow">players</span><span class="count" id="playerCount">0</span></div>
+      <div class="players" id="players"></div>
+    </section>
+
+    <section class="card join">
+      <div class="qr"><canvas id="qr" width="240" height="240"></canvas></div>
+      <div class="join-text">
+        <span class="eyebrow">join</span>
+        <strong>scan with your phone</strong>
+        <span class="url" id="joinUrl"></span>
+        <span class="hint" id="audioHint">click anywhere to start audio</span>
+      </div>
+    </section>
   </aside>
 </main>
 </body>

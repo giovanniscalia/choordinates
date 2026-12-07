@@ -1,4 +1,4 @@
-import '../shared/te.css';
+import '../shared/theme.css';
 import './style.css';
 import { io } from 'socket.io-client';
 import QRCode from 'qrcode';
@@ -22,9 +22,8 @@ let colors = new Map();
 
 const engine = new Engine({
   onBeat: (beat) => {
-    const led = $('#beatLed');
-    led.classList.add('on');
-    setTimeout(() => led.classList.remove('on'), beat === 0 ? 140 : 70);
+    // quattro led, uno per quarto: si accende quello del quarto corrente
+    document.querySelectorAll('#beats i').forEach((el, i) => el.classList.toggle('on', i === beat % 4));
   },
 });
 
@@ -73,6 +72,7 @@ let audio = null;
 function startAudio() {
   audio ??= engine.start().then(() => {
     if (!engine.running) engine.toggleTransport();
+    document.body.classList.add('audio-on');
     for (const ev of ['pointerdown', 'click', 'keydown']) window.removeEventListener(ev, startAudio, true);
     pushState();
   });
@@ -88,17 +88,19 @@ async function renderQr() {
     } catch { /* ignore */ }
   }
   const url = `https://${host}${location.port ? `:${location.port}` : ''}/controller/`;
-  QRCode.toCanvas($('#qr'), url, { margin: 1, width: 200, color: { dark: '#1C1C1C', light: '#F4F4F1' } });
+  QRCode.toCanvas($('#qr'), url, { margin: 0, width: 240, color: { dark: '#0A0B0D', light: '#FFFFFF' } });
+  $('#joinUrl').textContent = url.replace(/^https:\/\//, '');
 }
 renderQr();
 
 function renderPlayers() {
   const el = $('#players');
-  if (!players.length) { el.innerHTML = '<div class="empty">no players</div>'; return; }
+  $('#playerCount').textContent = `${players.length}`;
+  if (!players.length) { el.innerHTML = '<div class="empty">nobody yet: scan the code below to join</div>'; return; }
   el.innerHTML = players.map((p) => `
-    <div class="row"><span class="chip" style="background:${colors.get(p.id) || 'transparent'}"></span>
-    <span class="nm">${esc(p.name)}</span><span class="rl">${roleTag(p)}</span></div>
-    ${p.role === 'drums' ? drumRow(p.id) : ''}`).join('');
+    <div class="row" data-role="${p.role}"><span class="chip-c" style="background:${colors.get(p.id) || 'var(--c)'}"></span>
+    <span class="nm">${esc(p.name)}</span><span class="rl">${roleTag(p)}</span>
+    ${p.role === 'drums' ? drumRow(p.id) : ''}</div>`).join('');
 }
 const roleTag = (p) => (p.role === 'drums' ? `drums ${GENRES[p.genre]?.label || ''}` : p.role);
 function drumRow(id) {

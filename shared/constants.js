@@ -33,8 +33,8 @@ export const NEUTRAL_FX = {
   drums: { x: 0.8, y: 0.25 },
 };
 
-// Colori degli aghi sull'host (palette ristretta)
-export const PLAYER_COLORS = ['#FF5B1A', '#1C1C1C', '#F4F4F1', '#6B6F72'];
+// Colori degli aghi sull'host dal secondo giocatore dello stesso strumento in poi (il primo usa il colore dello strumento)
+export const PLAYER_COLORS = ['#FFFFFF', '#FFC53D', '#9AA3AD'];
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const clamp01 = (v) => clamp(v, 0, 1);
