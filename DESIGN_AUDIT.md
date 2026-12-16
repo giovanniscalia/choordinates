@@ -1,6 +1,6 @@
 # Design audit: Choordinates
 
-Stato: **Fase 1 (analisi) e Fase 2 (direzione) completate, in attesa di approvazione.** Nessun file di codice è stato modificato.
+Stato: **completato** (branch `design-refresh`, 8 commit `design(n/8)`). Il riepilogo di cosa è cambiato, cosa resta e i token finali è in fondo, al §6.
 
 Screenshot "prima" in `design-review/before/` (Chrome headless via Playwright, DPR 2, istanza isolata server `:3100` / Vite `:5174`, per non toccare la stanza in uso):
 
@@ -198,3 +198,58 @@ Palette di base, le due famiglie di font, il minuscolo, l'arco, i meter a segmen
 
 ### Piano della Fase 3 (dopo il tuo ok)
 Un commit per fase: 1 token → 2 tipografia → 3 layout e responsive host → 4 componenti e stati → 5 riduzione → 6 movimento → 7 dettagli (focus, selezione, favicon, vuoti) → 8 verifica a 390/768/1024/1440 + `npm run build`, screenshot "dopo" in `design-review/after/`.
+
+---
+
+## 6. Riepilogo dell'implementazione
+
+Branch `design-refresh`. Il primo commit (`wip: …`) contiene solo il lavoro già presente nel working tree prima del refresh. Ogni fase successiva è un commit a sé, annullabile con `git revert`.
+
+| commit | fase | cosa |
+|---|---|---|
+| `design(1/8)` | fondamenta | tutti i valori diventano token in `shared/te.css`; SVG dell'arco, scia del pad e QR leggono i token |
+| `design(2/8)` | tipografia | etichette a 12px `ink-muted`, marchio a peso 500, tasti a 13px; via Silkscreen; nome e grado sopra l'ago con alone; legende "flt rev" separate |
+| `design(3/8)` | layout | host responsive (≤900px fascia sotto il palco, ≤600px impilato), QR sempre quadrato, display della lobby che riempie lo spazio, messaggio con spazio riservato, input in una cornice vera, controller su desktop a 560px |
+| `design(4/8)` | componenti | hover, focus-visible (anello arancione), disabilitato senza opacità, `.key.sel`, `cal`/`oct` a 44px, LED col bordo scuro, pannelli vuoti a 3.6:1 |
+| `design(5/8)` | riduzione | QR su etichetta chiara invece dello slot nero, via il LED di "enter" e `.dots-v` |
+| `design(6/8)` | movimento | corsa dei tasti con curva propria, LED con coda di spegnimento, entrata dei moduli sfasata, cursore con scala, messaggio in dissolvenza, `prefers-reduced-motion` |
+| `design(7/8)` | dettagli | favicon (arco + ago), `::selection` arancione, scrollbar discreta |
+| `design(8/8)` | verifica | lobby a misura di telefono su tablet e desktop |
+
+**JS toccato solo per la presentazione**: `shared/display.js` (classi al posto dei colori in linea, l'ago disegnato sotto il testo), `controller/pad.js` (colore della scia letto da `--accent`), `host/main.js` (colori del QR letti dai token). Nessun cambiamento a logica, messaggi, audio o testi.
+
+### Verifiche
+- `npm run build`: ok. Il progetto non ha lint né test.
+- 390 / 768 / 1024 / 1440: nessuno scroll orizzontale; QR quadrato a tutte le larghezze (136–176px).
+- Target touch del controller: ruoli 44px, enter 48px, `cal`/`oct` 44px (prima 26px).
+- Tastiera sull'host: Tab passa da `bpm -` a `bpm +`, `key <`, `key >` e `major`, tutti con anello di focus visibile.
+- Contrasti: `ink-muted` 4.7:1, `slot-ink` 5.0:1, testo dei pannelli vuoti 3.6:1 (testo grande).
+- Animazioni: solo `transform` e `opacity` (più colori nelle transizioni), mai `transition: all`; a fine entrata i moduli tornano a `translate 0` e opacità 1.
+
+Screenshot: `design-review/before/` e `design-review/after/`, con gli stessi nomi file (in più, in `after/`: `host-focus-1440`, `host-*-full` per le pagine con scroll, `controller-lobby-768`).
+
+### Cosa resta da migliorare
+1. **Errore e avanzamento nella lobby non si distinguono.** "sensors...", "joining..." e "bass taken" hanno lo stesso stile, perché il JS non distingue i messaggi. Una classe `is-error` impostata da `lobbyMsg()` permetterebbe la riga invertita prevista dalla direzione. È una modifica di logica minima: non l'ho fatta.
+2. **"enter" senza stato di caricamento**: stesso motivo (servirebbe una classe durante `entering`).
+3. **Il focus si perde dopo l'attivazione da tastiera.** `controller/main.js` fa `blur()` su ogni clic su `.key`, anche quando parte da Invio. È logica esistente: non l'ho toccata.
+4. **Flash del pad sulle drums** al tocco: richiede una classe impostata da `pad.js`.
+5. **Pannelli host alti e stretti** (1024px): l'arco è ancorato in basso (`preserveAspectRatio="xMidYMax"` in `display.js`) e sopra resta spazio vuoto. Andrebbe deciso insieme al controller, che usa lo stesso display.
+6. **Placeholder "logo"** finché non c'è `public/logo.png`.
+7. `user-scalable=no` sul controller: voluto per lo strumento, ma riduce l'accessibilità.
+
+## 7. Token finali (`shared/te.css`)
+
+| gruppo | token |
+|---|---|
+| materiali | `--body #DCDDDE` · `--surface #E6E7E8` · `--cap #F4F4F1` · `--edge #8D8E90` · `--ink #3A3A3A` · `--ink-muted #62666A` · `--ink-off` (ink 38%) · `--slot #1C1C1C` · `--slot-ink #8A8C8E` · `--slot-dot #5A5A5A` · `--lcd-bg #C8D3D6` · `--lcd-px #1E2427` · `--lcd-ghost` (px 14%) · `--lcd-rule` (px 27%) · `--accent #FF5B1A` · `--hi` (bianco 69%) |
+| font | `--font-label` Inter Tight 400/500 · `--font-lcd` VT323 |
+| serigrafia | `--t-micro 10` · `--t-label 12` · `--t-key 13` · `--ls-label .06em` · `--ls-brand .12em` |
+| LCD | `--lcd-xs 12` · `-s 16` · `-m 20` · `-l 24` · `-xl 32` · `-2xl 48` · `-3xl 64` |
+| spazio | `--s-1 4` · `-2 8` · `-3 12` · `-4 16` · `-5 24` · `-6 32` · `-7 48` (2px solo dentro l'LCD) |
+| forma | `--r-s 4` · `--r-m 8` · `--r-l 14` · `--bezel 4` · `--key-h 30` · `--key-touch 44` |
+| luce | `--sh-module` · `--sh-recess` · `--sh-inset` · `--sh-key` · `--sh-key-down` |
+| movimento | `--d-instant 60ms` · `--d-press 90ms` · `--d-ui 160ms` · `--d-enter 320ms` · `--ease-out cubic-bezier(.2,0,0,1)` · `--ease-press cubic-bezier(.3,0,.5,1)` |
+
+Classi di utilità nuove: `.brand` (marchio), `.rise` (entrata), `.key.sel` (LED di selezione), `.lobby-screen`, `.lobby-form`, `.p-players/.p-bpm/.p-key/.p-qr` (aree dell'host).
+
+Regole per chi aggiunge UI: nessun esadecimale fuori da `te.css`; l'arancione solo per uno stato vivo; i nomi dei controlli in serigrafia, i valori nell'LCD; il feedback legato al suono resta su `--d-instant`.
