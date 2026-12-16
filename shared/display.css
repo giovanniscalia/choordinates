@@ -2,8 +2,8 @@
 .lcd-grid { height: 100%; display: grid; grid-template-rows: auto 1fr; padding: var(--s-1) var(--s-2); gap: 2px; }
 .status { display: flex; align-items: center; gap: var(--s-2); font-size: var(--lcd-s); line-height: 1; white-space: nowrap; overflow: hidden; }
 .status [hidden] { display: none; }
-.status .dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--lcd-px); flex: none; }
-.status .dot.on { background: var(--accent); } /* il bordo scuro resta: contrasto sull'LCD */
+.status .dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--lcd-px); flex: none; transition: background-color var(--d-ui) var(--ease-out); }
+.status .dot.on { background: var(--accent); transition-duration: 0s; } /* il bordo scuro resta: contrasto sull'LCD */
 .status .sp { flex: 1; }
 .status .sim { background: var(--lcd-px); color: var(--lcd-bg); padding: 0 var(--s-1); }
 .lcd-main { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-2); min-height: 0; }

@@ -130,7 +130,11 @@ body {
   text-transform: lowercase;
   cursor: pointer;
   box-shadow: var(--sh-key);
-  transition: transform var(--d-press) ease-out, box-shadow var(--d-press) ease-out;
+  transition:
+    transform var(--d-press) var(--ease-press),
+    box-shadow var(--d-press) var(--ease-press),
+    background-color var(--d-ui) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
   touch-action: manipulation;
 }
 @media (hover: hover) {
@@ -155,8 +159,10 @@ body {
   position: absolute; top: var(--s-1); right: var(--s-1);
   width: 4px; height: 4px; border-radius: 50%;
   background: rgb(0 0 0 / 0.15);
+  /* LED: si spegne con una breve coda, si accende subito */
+  transition: background-color var(--d-ui) var(--ease-out);
 }
-.key.on .led, .key.sel .led { background: var(--accent); }
+.key.on .led, .key.sel .led { background: var(--accent); transition-duration: 0s; }
 .key:disabled .led { background: rgb(0 0 0 / 0.08); }
 
 /* punto di riferimento sotto ogni controllo */
@@ -172,3 +178,17 @@ body {
   transition: background-color var(--d-instant) linear;
 }
 .meter i.on { background: var(--lcd-px); }
+
+/* entrata di una schermata: i moduli salgono di 8 px, uno dopo l'altro
+   (si riavvia da solo quando un elemento passa da hidden a visibile) */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--s-2)); }
+}
+.rise { animation: rise var(--d-enter) var(--ease-out) both; }
+.rise + .rise { animation-delay: 40ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .key { transition-property: background-color, color; }
+  .key:active, .key.down { transform: none; }
+}

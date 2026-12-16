@@ -9,6 +9,7 @@ body { height: 100vh; padding: var(--s-4); }
 .panel-bezel { min-width: 0; }
 .panel-lcd { height: 100%; padding: var(--s-1) var(--s-2); }
 /* pannello vuoto: LCD spento ma leggibile ("no player" ≥ 3:1) */
+.panel-lcd .lcd-grid { transition: opacity var(--d-enter) var(--ease-out); }
 .panel-bezel.empty .lcd-grid { opacity: 0.6; }
 /* display del controller ingrandito per lo schermo grande */
 .panel-lcd .status { font-size: clamp(var(--lcd-s), 2.4vh, var(--lcd-l)); gap: var(--s-2); }
@@ -40,8 +41,9 @@ body { height: 100vh; padding: var(--s-4); }
 .ctl-row .key.mode { width: 64px; font-size: var(--t-key); }
 .ctl-lcd { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s-3); font-size: var(--lcd-2xl); height: 48px; }
 .key-lcd { justify-content: center; }
-.led-beat { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--lcd-px); }
-.led-beat.on { background: var(--accent); }
+/* il beat: acceso di colpo, si spegne con una coda come un LED vero */
+.led-beat { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--lcd-px); transition: background-color var(--d-ui) var(--ease-out); }
+.led-beat.on { background: var(--accent); transition-duration: 0s; }
 .p-block > .cell { align-items: stretch; }
 .players { height: 100%; min-height: 96px; padding: var(--s-2) var(--s-3); font-size: var(--lcd-l); line-height: 1.15; overflow-y: auto; }
 .players .row { display: flex; align-items: center; gap: var(--s-2); padding: 2px 0; }
