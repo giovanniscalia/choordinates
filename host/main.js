@@ -88,7 +88,10 @@ async function renderQr() {
     } catch { /* ignore */ }
   }
   const url = `https://${host}${location.port ? `:${location.port}` : ''}/controller/`;
-  QRCode.toCanvas($('#qr'), url, { margin: 1, width: 200, color: { dark: '#1C1C1C', light: '#F4F4F1' } });
+  const css = getComputedStyle(document.documentElement);
+  const dark = css.getPropertyValue('--slot').trim() || '#1C1C1C';
+  const light = css.getPropertyValue('--cap').trim() || '#F4F4F1';
+  QRCode.toCanvas($('#qr'), url, { margin: 1, width: 200, color: { dark, light } });
 }
 renderQr();
 

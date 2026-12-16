@@ -10,6 +10,7 @@ export function createPad(el, cb) {
   const $ = (id) => el.querySelector(id);
   const cursor = $('#cursor'), xh = $('#xh'), xv = $('#xv');
   const canvas = $('#trail'), ctx = canvas.getContext('2d');
+  const trailColor = getComputedStyle(el).getPropertyValue('--accent').trim() || '#FF5B1A';
 
   let role = 'harmony';
   let active = null; // pointerId
@@ -34,7 +35,7 @@ export function createPad(el, cb) {
     const now = performance.now();
     trail = trail.filter((p) => now - p.t < TRAIL_MS);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#FF5B1A';
+    ctx.strokeStyle = trailColor;
     for (let i = 1; i < trail.length; i++) {
       const a = trail[i - 1], b = trail[i];
       ctx.globalAlpha = Math.max(0, 1 - (now - b.t) / TRAIL_MS);

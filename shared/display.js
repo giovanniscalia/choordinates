@@ -56,12 +56,12 @@ export function createDisplay(root) {
     // tacche: confini dei settori e tacche minori
     for (let i = 0; i <= n; i++) {
       const [x0, y0] = polar(CX, CY, R1, i * deg), [x1, y1] = polar(CX, CY, R1 + 4, i * deg);
-      svgEl('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#1E2427', 'stroke-width': 0.8 }, arcG);
+      svgEl('line', { class: 'tick', x1: x0, y1: y0, x2: x1, y2: y1, 'stroke-width': 0.8 }, arcG);
     }
     for (let i = 0; i < n; i++) for (let k = 1; k < 4; k++) {
       const a = i * deg + (k * deg) / 4;
       const [x0, y0] = polar(CX, CY, R1, a), [x1, y1] = polar(CX, CY, R1 + 2, a);
-      svgEl('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#1E2427', 'stroke-width': 0.5 }, arcG);
+      svgEl('line', { class: 'tick', x1: x0, y1: y0, x2: x1, y2: y1, 'stroke-width': 0.5 }, arcG);
     }
     for (let i = 0; i < n; i++) {
       const [x, y] = polar(CX, CY, RL + 2, (i + 0.5) * deg);
@@ -92,14 +92,14 @@ export function createDisplay(root) {
 
   // aghi: uno solo sul controller, uno per giocatore sull'host
   const needleLayer = svgEl('g', {}, svg);
-  svgEl('circle', { cx: CX, cy: CY, r: 4, fill: '#FF5B1A' }, svg);
-  svgEl('circle', { cx: CX, cy: CY, r: 1.3, fill: '#C8D3D6' }, svg);
+  svgEl('circle', { class: 'hub', cx: CX, cy: CY, r: 4 }, svg);
+  svgEl('circle', { class: 'hub-pin', cx: CX, cy: CY, r: 1.3 }, svg);
   const needles = new Map(); // id -> { g, label, target, shown }
 
   function addNeedle(id, color = '#FF5B1A', label = '') {
     const g = svgEl('g', {}, needleLayer);
     // bordo scuro sotto il colore: si vede anche l'ago chiaro sull'LCD
-    if (color !== '#FF5B1A') svgEl('line', { x1: CX, y1: CY, x2: CX, y2: CY - 78, stroke: '#1E2427', 'stroke-width': 3.2 }, g);
+    if (color !== '#FF5B1A') svgEl('line', { class: 'needle-edge', x1: CX, y1: CY, x2: CX, y2: CY - 78, 'stroke-width': 3.2 }, g);
     svgEl('line', { x1: CX, y1: CY, x2: CX, y2: CY - 77, stroke: color, 'stroke-width': 1.8 }, g);
     const lab = label ? svgEl('text', { class: 'pname', 'text-anchor': 'middle', 'font-size': 8 }, needleLayer) : null;
     if (lab) lab.textContent = label;

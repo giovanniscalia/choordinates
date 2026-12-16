@@ -11,69 +11,68 @@ input { user-select: text; -webkit-user-select: text; }
 
 .screen {
   height: 100dvh;
-  padding: max(env(safe-area-inset-top), 10px) max(env(safe-area-inset-right), 10px)
-           max(env(safe-area-inset-bottom), 10px) max(env(safe-area-inset-left), 10px);
+  padding: max(env(safe-area-inset-top), var(--s-2)) max(env(safe-area-inset-right), var(--s-2))
+           max(env(safe-area-inset-bottom), var(--s-2)) max(env(safe-area-inset-left), var(--s-2));
 }
 
 /* ---------- lobby ---------- */
 #lobby { display: block; }
 .lobby-body {
   height: 100%;
-  padding: 16px;
-  display: flex; flex-direction: column; gap: 14px;
+  padding: var(--s-4);
+  display: flex; flex-direction: column; gap: var(--s-4);
   overflow: hidden;
 }
 .lobby-head { display: flex; justify-content: space-between; }
-.lobby-lcd { padding: 14px 12px 10px; display: flex; flex-direction: column; gap: 10px; }
-.lcd-title { font-size: 44px; line-height: 0.85; }
-.lcd-msg { font-size: 18px; border-top: 1px solid #1e242744; padding-top: 6px; min-height: 26px; }
-.row { display: flex; gap: 12px; }
+.lobby-lcd { padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); }
+.lcd-title { font-size: var(--lcd-2xl); line-height: 0.85; }
+.lcd-msg { font-size: var(--lcd-m); border-top: 1px solid var(--lcd-rule); padding-top: var(--s-2); min-height: 28px; }
+.row { display: flex; gap: var(--s-3); }
 .row > .cell { flex: 1; }
 .key.wide { width: 100%; height: 40px; }
-.key.go .led { background: #00000026; }
-.field { display: flex; flex-direction: column; gap: 6px; }
+.key.go .led { background: rgb(0 0 0 / 0.15); }
+.field { display: flex; flex-direction: column; gap: var(--s-2); }
 .lcd-input {
-  width: 100%; height: 40px; border: 0; border-radius: 4px;
+  width: 100%; height: 40px; border: 0; border-radius: var(--r-s);
   background: var(--lcd-bg); color: var(--lcd-px);
-  box-shadow: inset 0 1px 3px #00000066, 0 0 0 4px var(--slot);
-  font: 28px var(--font-lcd); text-transform: uppercase; letter-spacing: 0.15em;
-  padding: 0 8px; outline: none; margin: 4px 0;
+  box-shadow: var(--sh-inset), 0 0 0 var(--bezel) var(--slot);
+  font: var(--lcd-xl) var(--font-lcd); text-transform: uppercase; letter-spacing: 0.15em;
+  padding: 0 var(--s-2); outline: none; margin: var(--s-1) 0;
 }
 #nameInput { text-transform: none; letter-spacing: 0.05em; }
-.sect { display: block; margin-bottom: 8px; }
-.roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.roles .key { padding: 0 4px; }
-.roles .key { height: 44px; }
+.sect { display: block; margin-bottom: var(--s-2); }
+.roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); }
+.roles .key { padding: 0 var(--s-1); height: var(--key-touch); }
 .roles .key.sel .led { background: var(--accent); }
 .lobby-body > .row { margin-top: auto; }
 
 /* ---------- play: 1/3 bussola, 2/3 pad ---------- */
-#play { display: grid; grid-template-rows: 1fr 2fr; gap: 8px; }
+#play { display: grid; grid-template-rows: 1fr 2fr; gap: var(--s-2); }
 /* tasti oct: solo bass e lead */
 .melodic-only { display: none; }
 #play.melodic .melodic-only { display: flex; }
-.compass { display: flex; flex-direction: column; padding: 8px 8px 6px; gap: 8px; }
+.compass { display: flex; flex-direction: column; padding: var(--s-2); gap: var(--s-2); }
 .compass-bezel { flex: 1; }
 .compass-bezel .lcd { height: 100%; }
-.keys { display: flex; justify-content: center; gap: 12px; flex: none; }
-.keys .key { height: 26px; padding: 0 12px; }
+.keys { display: flex; justify-content: center; gap: var(--s-3); flex: none; }
+.keys .key { height: 26px; padding: 0 var(--s-3); }
 
 /* ---------- pad ---------- */
-.padmod { padding: 8px; display: flex; }
+.padmod { padding: var(--s-2); display: flex; }
 .pad {
   position: relative; flex: 1; overflow: hidden; touch-action: none;
   background-color: var(--slot);
-  background-image: radial-gradient(circle, #6a6a6acc 0 0.9px, transparent 1.2px);
+  background-image: radial-gradient(circle, var(--slot-dot) 0 0.9px, transparent 1.2px);
   background-size: 22px 22px; background-position: 11px 11px;
 }
 .pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.pad-label { position: absolute; color: #9a9b9c; font-size: 10px; pointer-events: none; }
-.pad-label.bottom { bottom: 8px; left: 50%; transform: translateX(-50%); }
-.pad-label.left { left: 8px; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; }
+.pad-label { position: absolute; color: var(--slot-ink); font-size: var(--t-micro); pointer-events: none; }
+.pad-label.bottom { bottom: var(--s-2); left: 50%; transform: translateX(-50%); }
+.pad-label.left { left: var(--s-2); top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; }
 .cursor {
   position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px;
   border-radius: 50%; background: var(--cap); opacity: 0; pointer-events: none;
-  transition: opacity 80ms linear, background-color 80ms linear;
+  transition: opacity var(--d-instant) linear, background-color var(--d-instant) linear;
   will-change: transform;
 }
 .cursor.show { opacity: 0.95; }
@@ -83,11 +82,11 @@ input { user-select: text; -webkit-user-select: text; }
 .xhair.v { top: 0; left: 0; bottom: 0; width: 1px; }
 .xhair.show { opacity: 0.85; }
 .pad-msg {
-  position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  font: 26px var(--font-lcd); color: var(--cap); text-transform: none; text-align: center; pointer-events: none;
+  position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2);
+  font: var(--lcd-l) var(--font-lcd); color: var(--cap); text-transform: none; text-align: center; pointer-events: none;
 }
-.pad-msg b { font-weight: 400; font-size: 64px; line-height: 0.8; }
+.pad-msg b { font-weight: 400; font-size: var(--lcd-3xl); line-height: 0.8; }
 .pad-msg b.on { color: var(--accent); }
-.pad-msg small { font-size: 18px; color: #9a9b9c; }
+.pad-msg small { font-size: var(--lcd-m); color: var(--slot-ink); }
 .pad.role-drums .pad-msg { display: flex; }
 .pad.role-drums .pad-label { display: none; }

@@ -1,17 +1,71 @@
-/* Linguaggio visivo condiviso: alluminio opaco, slot neri, un solo accento arancione. */
+/* Linguaggio visivo condiviso: alluminio opaco, slot neri, un solo accento arancione.
+   Tutti i valori passano da qui: vedi DESIGN_AUDIT.md per il perché di ogni token. */
 :root {
-  --body: #DCDDDE;
-  --surface: #E6E7E8;
-  --slot: #1C1C1C;
-  --accent: #FF5B1A;
-  --cap: #F4F4F1;
-  --ink: #3A3A3A;
+  /* ---- materiali ---- */
+  --body: #DCDDDE;          /* corpo in alluminio */
+  --surface: #E6E7E8;       /* moduli */
+  --cap: #F4F4F1;           /* tasti, etichetta del QR */
+  --edge: #8D8E90;          /* bordo inferiore dei tasti */
+  --ink: #3A3A3A;           /* serigrafia */
+  --ink-muted: #62666A;     /* serigrafia secondaria (4.7:1 su surface) */
+  --ink-off: rgb(58 58 58 / 0.38); /* testo di un tasto disabilitato */
+  --slot: #1C1C1C;          /* slot incassati */
+  --slot-ink: #8A8C8E;      /* testo su slot (5:1) */
+  --slot-dot: #5A5A5A;      /* griglia a puntini del pad */
   --lcd-bg: #C8D3D6;
   --lcd-px: #1E2427;
-  --edge: #8D8E90;
+  --lcd-ghost: rgb(30 36 39 / 0.14); /* segmenti spenti */
+  --lcd-rule: rgb(30 36 39 / 0.27);  /* filetti nell'LCD */
+  --accent: #FF5B1A;        /* l'unico colore: solo per ciò che è vivo */
+  --hi: rgb(255 255 255 / 0.69);     /* luce sul bordo dell'alluminio */
+
+  /* ---- tipografia: serigrafia per i nomi, LCD per i valori ---- */
   --font-label: 'Inter Tight', 'Archivo', system-ui, sans-serif;
-  --font-lcd: 'VT323', 'Silkscreen', ui-monospace, monospace;
-  --press: 90ms;
+  --font-lcd: 'VT323', ui-monospace, monospace;
+  --t-micro: 10px;          /* legende minime */
+  --t-label: 12px;          /* etichette di sezione */
+  --t-key: 13px;            /* testo dei tasti */
+  --ls-label: 0.06em;
+  --ls-brand: 0.12em;
+  --lcd-xs: 12px;
+  --lcd-s: 16px;
+  --lcd-m: 20px;
+  --lcd-l: 24px;
+  --lcd-xl: 32px;
+  --lcd-2xl: 48px;
+  --lcd-3xl: 64px;
+
+  /* ---- spazio (base 4) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* ---- forma ---- */
+  --r-s: 4px;               /* LCD interno, chip */
+  --r-m: 8px;               /* slot, cornici, tasti */
+  --r-l: 14px;              /* moduli */
+  --bezel: 4px;             /* spessore delle cornici nere */
+  --key-h: 30px;            /* tasto standard (mouse) */
+  --key-touch: 44px;        /* tasto sul telefono */
+
+  /* ---- luce: materiale, non profondità ---- */
+  --sh-module: inset 0 1px 0 rgb(255 255 255 / 0.67), 0 1px 0 rgb(0 0 0 / 0.15);
+  --sh-recess: 0 1px 0 var(--hi);                    /* labbro sotto slot e cornici */
+  --sh-inset: inset 0 1px 3px rgb(0 0 0 / 0.4);      /* incasso di LCD e slot */
+  --sh-key: 0 2px 0 var(--edge), 0 3px 3px rgb(0 0 0 / 0.25), inset 0 1px 0 #fff;
+  --sh-key-down: 0 0 0 var(--edge), 0 1px 1px rgb(0 0 0 / 0.25), inset 0 1px 0 #fff;
+
+  /* ---- movimento: meccanico, mai decorativo ---- */
+  --d-instant: 60ms;        /* feedback del suono */
+  --d-press: 90ms;          /* corsa del tasto */
+  --d-ui: 160ms;            /* hover, focus, LED che si spengono */
+  --d-enter: 320ms;         /* entrate */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -27,36 +81,36 @@ body {
 
 .module {
   background: var(--surface);
-  border-radius: 12px;
-  box-shadow: inset 0 1px 0 #ffffffaa, 0 1px 0 #00000026;
+  border-radius: var(--r-l);
+  box-shadow: var(--sh-module);
   min-height: 0;
   min-width: 0;
 }
 
 .slot {
   background: var(--slot);
-  border-radius: 8px;
-  box-shadow: inset 0 2px 5px #000000b3, 0 1px 0 #ffffffb0;
+  border-radius: var(--r-m);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.7), var(--sh-recess);
 }
 
 .bezel {
   background: var(--slot);
-  padding: 4px;
-  border-radius: 8px;
-  box-shadow: 0 1px 0 #ffffffb0;
+  padding: var(--bezel);
+  border-radius: var(--r-m);
+  box-shadow: var(--sh-recess);
   min-height: 0;
 }
 .lcd {
   background: var(--lcd-bg);
   color: var(--lcd-px);
-  border-radius: 4px;
-  box-shadow: inset 0 1px 3px #00000066;
+  border-radius: var(--r-s);
+  box-shadow: var(--sh-inset);
   font-family: var(--font-lcd);
   text-transform: none;
   min-height: 0;
 }
 
-.label { font-size: 10px; letter-spacing: 0.06em; color: var(--ink); }
+.label { font-size: var(--t-micro); letter-spacing: var(--ls-label); color: var(--ink); }
 
 /* tasto fisico: si abbassa di 2 px */
 .key {
@@ -64,32 +118,32 @@ body {
   -webkit-appearance: none;
   border: 0;
   position: relative;
-  height: 30px;
-  padding: 0 13px;
-  border-radius: 6px;
+  height: var(--key-h);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-m);
   background: var(--cap);
   color: var(--ink);
   font: inherit;
   text-transform: lowercase;
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--edge), 0 3px 3px #00000040, inset 0 1px 0 #ffffff;
-  transition: transform var(--press) ease-out, box-shadow var(--press) ease-out;
+  box-shadow: var(--sh-key);
+  transition: transform var(--d-press) ease-out, box-shadow var(--d-press) ease-out;
   touch-action: manipulation;
 }
 .key:active, .key.down {
   transform: translateY(2px);
-  box-shadow: 0 0 0 var(--edge), 0 1px 1px #00000040, inset 0 1px 0 #ffffff;
+  box-shadow: var(--sh-key-down);
 }
 .key:disabled { opacity: 0.4; pointer-events: none; }
 .key .led {
-  position: absolute; top: 4px; right: 4px;
+  position: absolute; top: var(--s-1); right: var(--s-1);
   width: 4px; height: 4px; border-radius: 50%;
-  background: #00000026;
+  background: rgb(0 0 0 / 0.15);
 }
 .key.on .led { background: var(--accent); }
 
 /* punto di riferimento sotto ogni controllo */
-.cell { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.cell { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); }
 .cell::after {
   content: ''; width: 3px; height: 3px; border-radius: 50%; background: var(--ink); opacity: 0.45;
 }
@@ -97,14 +151,14 @@ body {
 /* file di puntini come guide */
 .dots-v {
   width: 3px;
-  background-image: radial-gradient(circle, #3a3a3a88 0 0.9px, transparent 1.2px);
+  background-image: radial-gradient(circle, rgb(58 58 58 / 0.53) 0 0.9px, transparent 1.2px);
   background-size: 3px 8px;
 }
 
 .meter { display: flex; flex-direction: column-reverse; gap: 2px; }
 .meter i {
   display: block; width: 100%; height: 100%; min-height: 2px;
-  background: var(--lcd-px); opacity: 0.12;
-  transition: opacity 60ms linear;
+  background: var(--lcd-ghost);
+  transition: background-color var(--d-instant) linear;
 }
-.meter i.on { opacity: 1; }
+.meter i.on { background: var(--lcd-px); }
