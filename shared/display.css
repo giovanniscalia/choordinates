@@ -8,8 +8,9 @@
 .status .sim { background: var(--lcd-px); color: var(--lcd-bg); padding: 0 var(--s-1); }
 .lcd-main { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-2); min-height: 0; }
 .meters { display: flex; gap: var(--s-1); min-height: 0; }
-.meter-col { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 9px; min-height: 0; }
-.meter-col .meter { flex: 1; min-height: 0; width: 100%; }
+/* la colonna è larga quanto la sua legenda, il meter resta stretto: niente più "fltrev" */
+.meter-col { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); min-height: 0; }
+.meter-col .meter { flex: 1; min-height: 0; width: 9px; }
 .meter-col span { font: var(--lcd-xs)/1 var(--font-lcd); }
 .arc { width: 100%; height: 100%; min-height: 0; display: block; }
 .arc text { font-family: var(--font-lcd); fill: var(--lcd-px); }
@@ -25,4 +26,6 @@
 .arc .hub-pin { fill: var(--lcd-bg); }
 .arc .needle-edge { stroke: var(--lcd-px); }
 .arc .steps rect.hit { opacity: 1; }
+/* nome e grado stanno sopra l'ago, con un alone del colore dell'LCD che lo interrompe */
+.arc .name, .arc .deg { paint-order: stroke; stroke: var(--lcd-bg); stroke-width: 3px; stroke-linejoin: round; }
 .arc .pname { paint-order: stroke; stroke: var(--lcd-bg); stroke-width: 2.5px; stroke-linejoin: round; }

@@ -79,9 +79,11 @@ export function createDisplay(root) {
     labBg[k].setAttribute('x', (labX[k] - w / 2).toFixed(2));
     labBg[k].setAttribute('width', w);
   }
+  // aghi: uno solo sul controller, uno per giocatore sull'host (sotto il testo, che resta leggibile)
+  const needleLayer = svgEl('g', {}, svg);
   // nome (grande) e grado
-  const nameT = svgEl('text', { x: 92, y: 92, 'text-anchor': 'middle', 'font-size': 30 }, svg);
-  const degT = svgEl('text', { x: 118, y: 92, 'text-anchor': 'start', 'font-size': 11 }, svg);
+  const nameT = svgEl('text', { class: 'name', x: 92, y: 92, 'text-anchor': 'middle', 'font-size': 30 }, svg);
+  const degT = svgEl('text', { class: 'deg', x: 118, y: 92, 'text-anchor': 'start', 'font-size': 11 }, svg);
   // drums: i 16 step del pattern puntato, in gruppi da 4
   const stepsG = svgEl('g', { class: 'steps' }, svg);
   const steps = [];
@@ -90,8 +92,6 @@ export function createDisplay(root) {
     steps.push(svgEl('rect', { x: x.toFixed(2), y: 55, width: 3.2, height: 4 }, stepsG));
   }
 
-  // aghi: uno solo sul controller, uno per giocatore sull'host
-  const needleLayer = svgEl('g', {}, svg);
   svgEl('circle', { class: 'hub', cx: CX, cy: CY, r: 4 }, svg);
   svgEl('circle', { class: 'hub-pin', cx: CX, cy: CY, r: 1.3 }, svg);
   const needles = new Map(); // id -> { g, label, target, shown }

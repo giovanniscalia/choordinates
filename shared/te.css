@@ -73,7 +73,7 @@ html, body { height: 100%; }
 body {
   background: var(--body);
   color: var(--ink);
-  font: 400 11px/1 var(--font-label);
+  font: 400 var(--t-label)/1 var(--font-label);
   letter-spacing: 0.03em;
   text-transform: lowercase;
   -webkit-font-smoothing: antialiased;
@@ -110,7 +110,9 @@ body {
   min-height: 0;
 }
 
-.label { font-size: var(--t-micro); letter-spacing: var(--ls-label); color: var(--ink); }
+.label { font-size: var(--t-label); letter-spacing: var(--ls-label); color: var(--ink-muted); }
+/* marchio: stessa taglia delle etichette, distinto da peso e spaziatura */
+.brand { font-size: var(--t-label); font-weight: 500; letter-spacing: var(--ls-brand); color: var(--ink); }
 
 /* tasto fisico: si abbassa di 2 px */
 .key {
@@ -124,6 +126,7 @@ body {
   background: var(--cap);
   color: var(--ink);
   font: inherit;
+  font-size: var(--t-key);
   text-transform: lowercase;
   cursor: pointer;
   box-shadow: var(--sh-key);
