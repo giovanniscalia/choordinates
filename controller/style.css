@@ -25,6 +25,11 @@ input { user-select: text; -webkit-user-select: text; }
   display: flex; flex-direction: column; gap: var(--s-5);
   overflow: hidden;
 }
+/* tablet e computer: la lobby resta un oggetto delle dimensioni di un telefono, centrato */
+@media (min-width: 600px) {
+  #lobby:not([hidden]) { display: flex; }
+  .lobby-body { width: 100%; max-height: 780px; margin: auto; }
+}
 .lobby-head { display: flex; justify-content: space-between; align-items: baseline; }
 /* il display riempie lo spazio libero: titolo in alto, messaggi in basso, come lo schermo di un dispositivo */
 .lobby-screen { flex: 1; min-height: 168px; max-height: 280px; display: flex; }
