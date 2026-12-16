@@ -8,7 +8,8 @@ body { height: 100vh; padding: var(--s-4); }
 .panels { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--s-4); }
 .panel-bezel { min-width: 0; }
 .panel-lcd { height: 100%; padding: var(--s-1) var(--s-2); }
-.panel-bezel.empty .lcd-grid { opacity: 0.35; }
+/* pannello vuoto: LCD spento ma leggibile ("no player" ≥ 3:1) */
+.panel-bezel.empty .lcd-grid { opacity: 0.6; }
 /* display del controller ingrandito per lo schermo grande */
 .panel-lcd .status { font-size: clamp(var(--lcd-s), 2.4vh, var(--lcd-l)); gap: var(--s-2); }
 .panel-lcd .status .dot { width: 10px; height: 10px; }
@@ -35,14 +36,14 @@ body { height: 100vh; padding: var(--s-4); }
 .ctl-lcd { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s-3); font-size: var(--lcd-2xl); height: 48px; }
 .key-lcd { justify-content: center; }
 .led-beat { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--lcd-px); }
-.led-beat.on { background: var(--accent); border-color: var(--accent); }
+.led-beat.on { background: var(--accent); }
 .p-block > .cell { align-items: stretch; }
 .players { height: 100%; min-height: 96px; padding: var(--s-2) var(--s-3); font-size: var(--lcd-l); line-height: 1.15; overflow-y: auto; }
 .players .row { display: flex; align-items: center; gap: var(--s-2); padding: 2px 0; }
 .players .chip { width: 10px; height: 10px; border: 1px solid var(--lcd-px); flex: none; }
 .players .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .players .rl { opacity: 0.75; }
-.players .empty { opacity: 0.5; }
+.players .empty { opacity: 0.6; }
 .players .drow { display: flex; gap: var(--s-1); padding: 0 0 var(--s-1) 18px; font-size: var(--lcd-s); }
 .players .drow span { padding: 0 2px; opacity: 0.35; }
 .players .drow span.on { opacity: 1; background: var(--lcd-px); color: var(--lcd-bg); }

@@ -62,7 +62,7 @@ input { user-select: text; -webkit-user-select: text; }
 .compass-bezel { flex: 1; }
 .compass-bezel .lcd { height: 100%; }
 .keys { display: flex; justify-content: center; gap: var(--s-3); flex: none; }
-.keys .key { height: 26px; padding: 0 var(--s-3); }
+.keys .key { height: var(--key-touch); min-width: var(--key-touch); padding: 0 var(--s-4); }
 
 /* ---------- pad ---------- */
 .padmod { padding: var(--s-2); display: flex; }
