@@ -1,10 +1,11 @@
 html, body { overflow: hidden; }
 body { height: 100vh; padding: var(--s-4); }
-.host { height: 100%; display: grid; grid-template-columns: 1fr 330px; gap: var(--s-4); }
+.host { height: 100%; display: grid; grid-template-columns: 1fr 320px; gap: var(--s-4); }
+@media (min-width: 1280px) { body { padding: var(--s-5); } .host { gap: var(--s-5); } }
 
-.stage { display: flex; flex-direction: column; padding: var(--s-4); gap: var(--s-3); }
+.stage { display: flex; flex-direction: column; padding: var(--s-4); gap: var(--s-4); }
 .stage-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); flex: none; }
-.panels { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--s-3); }
+.panels { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--s-4); }
 .panel-bezel { min-width: 0; }
 .panel-lcd { height: 100%; padding: var(--s-1) var(--s-2); }
 .panel-bezel.empty .lcd-grid { opacity: 0.35; }
@@ -20,13 +21,14 @@ body { height: 100vh; padding: var(--s-4); }
 .p-block.grow { flex: 1; }
 .grow { flex: 1; min-height: 0; }
 /* spazio quadrato per il logo (public/logo.png) */
-.logo { flex: none; align-self: center; height: min(22vh, 298px); aspect-ratio: 1; }
+.logo { flex: none; align-self: center; height: min(20vh, 280px); aspect-ratio: 1; }
 .logo-lcd { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .logo-lcd img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .logo-lcd img + .logo-ph { display: none; }
 .logo-ph { font-size: var(--lcd-xl); opacity: 0.4; }
 .qr-slot { padding: var(--s-3); display: flex; justify-content: center; }
-.qr-slot canvas { width: 100%; max-width: min(170px, 20vh); height: auto; image-rendering: pixelated; border-radius: 2px; }
+/* la libreria del QR scrive width/height in linea: qui li sovrascriviamo insieme, così resta quadrato */
+.qr-slot canvas { --qr: clamp(112px, 19vh, 176px); width: var(--qr) !important; height: var(--qr) !important; image-rendering: pixelated; border-radius: 2px; }
 .ctl-row { display: flex; align-items: center; gap: var(--s-2); }
 .ctl-row .key { width: 40px; height: 40px; padding: 0; font-size: 18px; }
 .ctl-row .key.mode { width: 64px; font-size: var(--t-key); }
@@ -35,7 +37,7 @@ body { height: 100vh; padding: var(--s-4); }
 .led-beat { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--lcd-px); }
 .led-beat.on { background: var(--accent); border-color: var(--accent); }
 .p-block > .cell { align-items: stretch; }
-.players { height: 100%; padding: var(--s-2) var(--s-3); font-size: var(--lcd-l); line-height: 1.15; overflow-y: auto; }
+.players { height: 100%; min-height: 96px; padding: var(--s-2) var(--s-3); font-size: var(--lcd-l); line-height: 1.15; overflow-y: auto; }
 .players .row { display: flex; align-items: center; gap: var(--s-2); padding: 2px 0; }
 .players .chip { width: 10px; height: 10px; border: 1px solid var(--lcd-px); flex: none; }
 .players .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -44,3 +46,35 @@ body { height: 100vh; padding: var(--s-4); }
 .players .drow { display: flex; gap: var(--s-1); padding: 0 0 var(--s-1) 18px; font-size: var(--lcd-s); }
 .players .drow span { padding: 0 2px; opacity: 0.35; }
 .players .drow span.on { opacity: 1; background: var(--lcd-px); color: var(--lcd-bg); }
+
+/* ---------- schermi più stretti: la colonna diventa una fascia sotto il palco ---------- */
+@media (max-width: 900px) {
+  html, body { overflow: auto; height: auto; }
+  body { height: auto; }
+  .host { height: auto; grid-template-columns: 1fr; }
+  .stage { height: auto; }
+  .panels { grid-template-rows: none; }
+  .panel-bezel { aspect-ratio: 4 / 3; }
+  .panel {
+    display: grid; gap: var(--s-4) var(--s-5);
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "logo players" "qr players" "qr bpm" "qr key";
+    align-items: start;
+  }
+  .panel .logo { grid-area: logo; height: 160px; justify-self: start; }
+  .p-players { grid-area: players; height: 100%; }
+  .p-bpm { grid-area: bpm; }
+  .p-key { grid-area: key; }
+  .p-qr { grid-area: qr; }
+  .qr-slot canvas { --qr: 136px; }
+}
+@media (max-width: 600px) {
+  body { padding: var(--s-2); }
+  .host { gap: var(--s-2); }
+  .stage { padding: var(--s-3); }
+  .panels { grid-template-columns: 1fr; gap: var(--s-3); }
+  .panel { display: flex; flex-direction: column; align-items: stretch; padding: var(--s-3); }
+  .panel .logo { align-self: center; height: 140px; }
+  .p-players .bezel { height: auto; }
+  .qr-slot canvas { --qr: 176px; }
+}

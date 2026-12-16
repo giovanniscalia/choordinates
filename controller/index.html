@@ -21,18 +21,20 @@
       <span class="label">controller</span>
     </header>
 
-    <div class="bezel"><div class="lcd lobby-lcd">
+    <div class="bezel lobby-screen"><div class="lcd lobby-lcd">
       <div class="lcd-title">choor<br>dinates</div>
       <div id="lobbyMsg" class="lcd-msg" hidden></div>
     </div></div>
 
-    <label class="field"><span class="label">name</span>
-      <input id="nameInput" class="lcd-input" maxlength="8" autocomplete="off" spellcheck="false">
-    </label>
+    <div class="lobby-form">
+      <label class="field"><span class="label">name</span>
+        <span class="bezel"><input id="nameInput" class="lcd lcd-input" maxlength="8" autocomplete="off" spellcheck="false"></span>
+      </label>
 
-    <div>
-      <span class="label sect">role</span>
-      <div class="roles" id="roles"></div>
+      <div>
+        <span class="label sect">role</span>
+        <div class="roles" id="roles"></div>
+      </div>
     </div>
 
     <div class="row">
