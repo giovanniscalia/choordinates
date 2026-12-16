@@ -27,7 +27,12 @@ body { height: 100vh; padding: var(--s-4); }
 .logo-lcd img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .logo-lcd img + .logo-ph { display: none; }
 .logo-ph { font-size: var(--lcd-xl); opacity: 0.4; }
-.qr-slot { padding: var(--s-3); display: flex; justify-content: center; }
+/* il QR è un'etichetta chiara sull'alluminio, non un altro slot nero: smette di competere coi pannelli */
+.qr-slot {
+  padding: var(--s-2); display: flex; justify-content: center;
+  background: var(--cap);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06), var(--sh-recess);
+}
 /* la libreria del QR scrive width/height in linea: qui li sovrascriviamo insieme, così resta quadrato */
 .qr-slot canvas { --qr: clamp(112px, 19vh, 176px); width: var(--qr) !important; height: var(--qr) !important; image-rendering: pixelated; border-radius: 2px; }
 .ctl-row { display: flex; align-items: center; gap: var(--s-2); }
