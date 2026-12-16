@@ -2,7 +2,7 @@
 // Controller -> host (inoltrati dal server, con { id } del giocatore aggiunto al payload).
 
 export const MSG = {
-  JOIN: 'join', // { role, name, genre, client } client = id del telefono, stabile tra le riconnessioni -> ack { ok, id, name, ...stato stanza }
+  JOIN: 'join', // { role, name, client } client = id del telefono, stabile tra le riconnessioni -> ack { ok, id, name, ...stato stanza }
   CHORD_ON: 'chord:on', // { index }
   CHORD_OFF: 'chord:off', // (nel ruolo bass/lead rilascia la nota)
   FX_START: 'fx:start',
@@ -18,7 +18,7 @@ export const MSG = {
   HOST_STATE: 'host:state', // { bpm, running, scale: { tonic, mode } }
   HOST_ACTIVE: 'host:active', // server -> host: sei di nuovo l'host attivo (un altro host si è chiuso)
   // Server -> tutti nella stanza
-  PLAYERS: 'players', // [{ id, name, role, genre }]
+  PLAYERS: 'players', // [{ id, name, role }]
   ROOM_STATE: 'room:state', // { bpm, running, scale, host }
 };
 

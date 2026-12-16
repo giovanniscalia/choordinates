@@ -1,99 +1,22 @@
-// Batteria: parti sull'arco (una per settore, da sinistra a destra) e pattern per genere.
+// Batteria (deep house): parti sull'arco (una per settore, da sinistra a destra), ognuna con il suo campione.
+// L'arco della batteria ha tanti settori quante sono le parti: per aggiungerne una basta un WAV in
+// public/drums/ e una riga qui sotto.
 // Ogni pattern è una battuta di 16 sedicesimi:
-//   '.' pausa   'x' colpo   'X' accento   'r' rullata (due trentaduesimi)
-import { SECTOR_COUNT } from './chords.js';
+//   '.' pausa   'x' colpo   'X' accento   'g' ghost (colpo leggero)   'r' rullata (due trentaduesimi)
+// choke: le parti dello stesso gruppo si zittiscono a vicenda (il closed hat chiude l'open hat, come in una drum machine).
+// I WAV sono tutti livellati a 0 VU: il bilanciamento tra le parti è quello dei file, il codice non lo tocca.
+// I campioni sono one-shot: il bpm cambia solo quando partono, non la loro durata o intonazione.
 
 export const STEPS = 16;
 
 export const DRUM_PARTS = [
-  { key: 'kick', short: 'kck', name: 'kick' },
-  { key: 'snare', short: 'snr', name: 'snare' },
-  { key: 'clap', short: 'clp', name: 'clap' },
-  { key: 'chh', short: 'chh', name: 'c.hat' },
-  { key: 'ohh', short: 'ohh', name: 'o.hat' },
-  { key: 'perc', short: 'prc', name: 'perc' },
-  { key: 'tom', short: 'tom', name: 'tom' },
+  { key: 'kick', short: 'kck', name: 'kick', file: 'kick.wav', pattern: 'X...X...X...X...' },
+  { key: 'rim', short: 'rim', name: 'rim', file: 'rim.wav', pattern: '....X.......X...' },
+  { key: 'ch', short: 'c.h', name: 'c.hat', file: 'ch.wav', pattern: 'x...x...x...x...', choke: 'hat' },
+  { key: 'oh', short: 'o.h', name: 'o.hat', file: 'oh.wav', pattern: '..X...X...X...X.', choke: 'hat' },
 ];
 
-if (DRUM_PARTS.length !== SECTOR_COUNT) {
-  console.warn(`[drums] ${DRUM_PARTS.length} parti ma ${SECTOR_COUNT} settori: allinea DRUM_PARTS a SECTOR_COUNT`);
-}
+export const DRUM_COUNT = DRUM_PARTS.length;
 
-export const GENRES = {
-  trap: {
-    label: 'trap',
-    patterns: {
-      kick: 'X......x..x.....',
-      snare: '........X.......',
-      clap: '........x.......',
-      chh: 'x.x.x.xrx.x.xrrr',
-      ohh: '..............x.',
-      perc: '...x.......x..x.',
-      tom: '..........x..x.x',
-    },
-  },
-  rnb: {
-    label: 'r&b',
-    patterns: {
-      kick: 'X......x.x......',
-      snare: '....X.......X...',
-      clap: '............x..x',
-      chh: 'x.x.x.x.x.x.x.x.',
-      ohh: '.......x.......x',
-      perc: '...x..x....x..x.',
-      tom: '.............xx.',
-    },
-  },
-  house: {
-    label: 'house',
-    patterns: {
-      kick: 'X...x...X...x...',
-      snare: '....x.......x...',
-      clap: '....X.......X...',
-      chh: 'xx.xxx.xxx.xxx.x',
-      ohh: '..x...x...x...x.',
-      perc: '...x..x...x..x..',
-      tom: '..........x...x.',
-    },
-  },
-  boombap: {
-    label: 'boom bap',
-    patterns: {
-      kick: 'X.......x.x.....',
-      snare: '....X.......X...',
-      clap: '....x.......x...',
-      chh: 'x.x.x.x.x.x.x.x.',
-      ohh: '.......x.......x',
-      perc: '..x.......x..x..',
-      tom: '.............x.x',
-    },
-  },
-  techno: {
-    label: 'techno',
-    patterns: {
-      kick: 'X...X...X...X...',
-      snare: '..........x..x.x',
-      clap: '....x.......x...',
-      chh: 'xx.xxx.xxx.xxx.x',
-      ohh: '..X...X...X...X.',
-      perc: 'x..x..x...x..x..',
-      tom: '...x.....x....x.',
-    },
-  },
-  reggaeton: {
-    label: 'reggaeton',
-    patterns: {
-      kick: 'X...x...X...x...',
-      snare: '...x..x....x..x.',
-      clap: '......x.......x.',
-      chh: 'x.x.x.x.x.x.x.x.',
-      ohh: '.......x.......x',
-      perc: '..x...x...x...x.',
-      tom: '..........x.x.x.',
-    },
-  },
-};
-
-export const GENRE_KEYS = Object.keys(GENRES);
-export const DEFAULT_GENRE = 'trap';
-export const validGenre = (g) => (GENRES[g] ? g : DEFAULT_GENRE);
+// Basso: ritmo fisso (3 note per battuta, deep house); la nota la sceglie la bussola.
+export const BASS_PATTERN = '..X....x..x.....';

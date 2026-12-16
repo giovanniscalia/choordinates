@@ -1,9 +1,9 @@
 // Display LCD della bussola: arco VU meter, ago, meter (flt, rev, vib) e nome di ciò che si punta.
-// L'arco ha tanti settori quanti gli elementi: 7 accordi (harmony), 7 parti (drums), le note della scala (bass, lead).
+// L'arco ha tanti settori quanti gli elementi: 7 accordi (harmony), le parti (drums), le note della scala (bass, lead).
 // Lo usano il controller (un ago, il proprio) e l'host (un pannello per strumento, un ago per giocatore).
 import './display.css';
 import { SECTOR_COUNT, chordsFor } from './chords.js';
-import { DRUM_PARTS, GENRES, STEPS, validGenre } from './drums.js';
+import { DRUM_PARTS, DRUM_COUNT, STEPS } from './drums.js';
 import { polar, sectorPath, svgEl } from './arc.js';
 
 const CX = 100, CY = 100, R0 = 58, R1 = 80, RL = 90;
@@ -116,7 +116,7 @@ export function createDisplay(root) {
 
   let sector = -1;
   let playing = new Set(); // settori che stanno suonando (host)
-  let mode = 'chords', genre = null, active = new Set();
+  let mode = 'chords', active = new Set();
   let chords = chordsFor(null);
 
   // chords: il settore puntato è pieno, quello che suona è arancione.
@@ -135,7 +135,7 @@ export function createDisplay(root) {
       const part = DRUM_PARTS[i];
       nameT.textContent = part?.name || '';
       degT.textContent = active.has(i) ? 'on' : 'off';
-      const pat = (part && GENRES[genre].patterns[part.key]) || '';
+      const pat = part?.pattern || '';
       steps.forEach((r, k) => r.setAttribute('class', pat[k] && pat[k] !== '.' ? 'hit' : ''));
     } else {
       const { display, degree } = chords[i];
@@ -158,11 +158,10 @@ export function createDisplay(root) {
     render();
   }
 
-  function setMode(m, g) {
+  function setMode(m) {
     mode = m;
-    genre = validGenre(g);
     const drums = m === 'drums';
-    buildArc(drums ? SECTOR_COUNT : chords.length);
+    buildArc(drums ? DRUM_COUNT : chords.length);
     for (let k = 0; k < count; k++) setLabel(k, drums ? DRUM_PARTS[k]?.short || '' : chords[k].display);
     stepsG.style.display = drums ? '' : 'none';
     nameT.setAttribute('font-size', drums ? 22 : 30);
@@ -195,7 +194,7 @@ export function createDisplay(root) {
     setPlaying(list) { playing = new Set(list); render(); },
     setActive(set) { active = new Set(set); render(); },
     /** elementi dell'arco: accordi (harmony) o note della scala (bass, lead), { display, degree } */
-    setChords(list) { chords = list; setMode(mode, genre); },
+    setChords(list) { chords = list; setMode(mode); },
     setMeters({ filter, reverb, vib }) { setMeter('filter', filter); setMeter('reverb', reverb); setMeter('vib', vib); },
     setStatus({ connected, role, tag, bpm, right, sim, octave }) {
       if (connected !== undefined) $('.st-dot').classList.toggle('on', connected);

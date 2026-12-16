@@ -27,9 +27,9 @@ export const cutoffFromX = (x) =>
 
 // Valori "neutri" degli effetti, per ruolo
 export const NEUTRAL_FX = {
-  harmony: { x: 0.8, y: 0.25 },
+  harmony: { x: 0.57, y: 0.32 }, // accordi scuri e ampi (~2 kHz)
   bass: { x: 0.8, y: 0.12 },
-  lead: { x: 0.8, y: 0.2 },
+  lead: { x: 0.72, y: 0.2 }, // ~3.8 kHz: morbido, non tagliente
   drums: { x: 0.8, y: 0.25 },
 };
 

@@ -3,7 +3,7 @@ import './style.css';
 import { MSG } from '../shared/messages.js';
 import { ROLES, NEUTRAL_FX, SEND_HZ, FX_RESET_S, clamp, clamp01 } from '../shared/constants.js';
 import { HOME_INDEX, SECTOR_COUNT, chordsFor } from '../shared/chords.js';
-import { DRUM_PARTS, GENRES, GENRE_KEYS, validGenre } from '../shared/drums.js';
+import { DRUM_PARTS, DRUM_COUNT } from '../shared/drums.js';
 import {
   MELODIC_ROLES, OCTAVE_RANGE, validScale, scaleLabel, scaleNotes, scaleSteps,
 } from '../shared/keys.js';
@@ -32,7 +32,7 @@ const S = {
   octave: 0, // bass e lead
   fx: { active: false, x: 0, y: 0 }, fxDisp: { ...NEUTRAL_FX.harmony }, fxFrom: null,
   shake: 0, shakeEnv: 0,
-  genre: 'trap', drums: new Set(), // parti della batteria accese
+  drums: new Set(), // parti della batteria accese
   last: { aim: -1, aimKey: '', shake: -1, fx: '' },
 };
 const melodic = () => MELODIC_ROLES.includes(S.role);
@@ -57,23 +57,8 @@ ROLES.forEach((r) => {
 function selectRole(r) {
   S.role = r;
   document.querySelectorAll('#roles .key').forEach((b) => b.classList.toggle('sel', b.dataset.role === r));
-  $('#genreBlock').hidden = r !== 'drums';
 }
 selectRole('harmony');
-
-GENRE_KEYS.forEach((g) => {
-  const b = document.createElement('button');
-  b.className = 'key'; b.dataset.genre = g;
-  b.innerHTML = `<span class="led"></span>${GENRES[g].label}`;
-  b.addEventListener('click', () => selectGenre(g));
-  $('#genres').appendChild(b);
-});
-function selectGenre(g) {
-  S.genre = validGenre(g);
-  store.set('ss-genre', S.genre);
-  document.querySelectorAll('#genres .key').forEach((b) => b.classList.toggle('sel', b.dataset.genre === S.genre));
-}
-selectGenre(store.get('ss-genre'));
 
 // nome: quello scelto a mano resta salvato, altrimenti il primo libero (p1, p2, ...)
 const savedName = store.get('ss-name');
@@ -110,7 +95,7 @@ $('#btnEnter').addEventListener('click', async () => {
 
     S.name = $('#nameInput').value.trim();
     lobbyMsg('joining...');
-    const res = await net.join({ role: S.role, name: S.name, genre: S.genre, client: CLIENT_ID });
+    const res = await net.join({ role: S.role, name: S.name, client: CLIENT_ID });
     if (!res.ok) return lobbyMsg(res.error || 'join failed');
     S.name = res.name || S.name;
     store.set('ss-name', AUTO_NAME.test(S.name) ? '' : S.name);
@@ -182,8 +167,9 @@ function setupRole() {
   const role = S.role;
   pad.setRole(role);
   $('#play').classList.toggle('melodic', melodic());
-  if (!melodic()) tracker.setCount(SECTOR_COUNT);
-  display.setMode(role === 'drums' ? 'drums' : 'chords', S.genre);
+  if (!melodic()) tracker.setCount(role === 'drums' ? DRUM_COUNT : SECTOR_COUNT);
+  if (role === 'drums') S.sector = tracker.sector;
+  display.setMode(role === 'drums' ? 'drums' : 'chords');
   applyScale();
   if (melodic()) setOctave(0);
   else display.setStatus({ octave: null });
@@ -200,7 +186,7 @@ function applyScale() {
     S.sector = tracker.sector;
     display.setChords(scaleNotes(S.scale));
   }
-  const tag = S.role === 'drums' ? `drums ${GENRES[S.genre].label}` : `${S.role} ${scaleLabel(S.scale)}`;
+  const tag = S.role === 'drums' ? 'drums' : `${S.role} ${scaleLabel(S.scale)}`;
   display.setStatus({ role: S.role, tag });
 }
 

@@ -3,7 +3,7 @@ import './style.css';
 import { io } from 'socket.io-client';
 import QRCode from 'qrcode';
 import { MSG } from '../shared/messages.js';
-import { DRUM_PARTS, GENRES } from '../shared/drums.js';
+import { DRUM_PARTS } from '../shared/drums.js';
 import { KEY_MODES, MODES, TONICS, prettyNote, validScale } from '../shared/keys.js';
 import { MIN_BPM, MAX_BPM, DEFAULT_BPM } from '../shared/constants.js';
 import { Engine } from './audio/engine.js';
@@ -97,10 +97,9 @@ function renderPlayers() {
   if (!players.length) { el.innerHTML = '<div class="empty">no players</div>'; return; }
   el.innerHTML = players.map((p) => `
     <div class="row"><span class="chip" style="background:${colors.get(p.id) || 'transparent'}"></span>
-    <span class="nm">${esc(p.name)}</span><span class="rl">${roleTag(p)}</span></div>
+    <span class="nm">${esc(p.name)}</span><span class="rl">${p.role}</span></div>
     ${p.role === 'drums' ? drumRow(p.id) : ''}`).join('');
 }
-const roleTag = (p) => (p.role === 'drums' ? `drums ${GENRES[p.genre]?.label || ''}` : p.role);
 function drumRow(id) {
   const on = engine.drumState.get(id) || new Set();
   return `<div class="drow">${DRUM_PARTS.map((d, i) => `<span class="${on.has(i) ? 'on' : ''}">${d.short}</span>`).join('')}</div>`;

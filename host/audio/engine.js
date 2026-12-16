@@ -7,16 +7,49 @@ import {
 import { nextVoicing, midiToName } from './voicing.js';
 import { MELODIC_ROLES, OCTAVE_RANGE, ROOT_FLOOR, scaleMidi, validScale } from '../../shared/keys.js';
 import { createDrumKit } from './drums.js';
-import { DRUM_PARTS, STEPS } from '../../shared/drums.js';
+import { BASS_PATTERN, DRUM_PARTS, STEPS } from '../../shared/drums.js';
 
 const draw = () => (typeof Tone.getDraw === 'function' ? Tone.getDraw() : Tone.Draw);
+
+// sidechain: di quanto scendono harmony e lead su ogni colpo di cassa (0 = niente, 1 = silenzio)
+const DUCK = { harmony: 0.45, lead: 0.25 };
+const KICK = DRUM_PARTS.findIndex((d) => d.key === 'kick');
+
+/** Sidechain: il guadagno scende in pochi ms sul colpo di cassa e risale entro circa mezza battuta. */
+function pump(chain, time, beat) {
+  const g = chain.duck.gain;
+  g.cancelAndHoldAtTime(time);
+  g.linearRampToValueAtTime(1 - chain.duckDepth, time + 0.01);
+  g.setTargetAtTime(1, time + 0.03, beat * 0.18);
+}
+
+/** Una voce dell'accordo fatta di più synth che suonano la stessa nota. */
+function layeredVoice(synths, output) {
+  synths.forEach((sy) => sy.connect(output));
+  return {
+    synths,
+    set portamento(s) { synths.forEach((sy) => { sy.portamento = s; }); },
+    triggerAttack(note, time, vel) { synths.forEach((sy) => sy.triggerAttack(note, time, vel)); },
+    triggerRelease(time) { synths.forEach((sy) => sy.triggerRelease(time)); },
+  };
+}
+
+/** Eco in mandata: ping-pong a tempo, ripetizioni filtrate (niente bassi né acuti), sommate in output. */
+function echoSend(input, output, { time, feedback, level }) {
+  const delay = new Tone.PingPongDelay({ delayTime: time, feedback, wet: 1 });
+  const hp = new Tone.Filter({ frequency: 500, type: 'highpass', rolloff: -12 });
+  const lp = new Tone.Filter({ frequency: 3200, type: 'lowpass', rolloff: -12 });
+  const send = new Tone.Gain(level);
+  input.chain(delay, hp, lp, send, output);
+  return [delay, hp, lp, send]; // il primo è il delay: va riallineato quando cambia il bpm
+}
 
 export class Engine {
   /** cb: { onBeat(beat), onChord(playerId, index|null) } */
   constructor(cb = {}) {
     this.cb = cb;
     this.started = false;
-    this.players = new Map(); // id -> { id, role, genre, chain, held, voicing, noteOn }
+    this.players = new Map(); // id -> { id, role, chain, held, voicing, noteOn }
     this.scale = validScale(null); // key della stanza, decisa sull'host
     this.roster = [];
     this.bpm = DEFAULT_BPM;
@@ -33,12 +66,15 @@ export class Engine {
     this.bus.chain(this.limiter, dest);
 
     Tone.Transport.bpm.value = this.bpm;
-    // sequencer a sedicesimi: batteria + led del beat
+    // sequencer a sedicesimi: batteria, basso, sidechain + led del beat
     Tone.Transport.scheduleRepeat((time) => {
       const step = this.step++ % STEPS;
       const dur = Tone.Time('16n').toSeconds();
+      const kick = this._kickAt(step);
       for (const p of this.players.values()) {
+        if (kick && p.chain?.duck) pump(p.chain, time, dur * 4);
         if (p.role === 'drums') p.chain.kit.play(step, time, dur, this.drumState.get(p.id) || []);
+        else if (p.role === 'bass') this._bassStep(p, step, time, dur);
       }
       if (step % 4 === 0) draw().schedule(() => this.cb.onBeat?.(step / 4), time);
     }, '16n');
@@ -62,7 +98,12 @@ export class Engine {
 
   setBpm(b) {
     this.bpm = clamp(Math.round(b), MIN_BPM, MAX_BPM);
-    if (this.started) Tone.Transport.bpm.value = this.bpm;
+    if (this.started) {
+      Tone.Transport.bpm.value = this.bpm;
+      // le eco sono in valori musicali: si ricalcolano sul nuovo tempo
+      const t = Tone.Time('8n.').toSeconds();
+      for (const p of this.players.values()) p.chain?.echo?.delayTime.rampTo(t, 0.1);
+    }
     return this.bpm;
   }
 
@@ -81,86 +122,153 @@ export class Engine {
     for (const [id, p] of this.players) if (!ids.has(id)) { this._dispose(p); this.players.delete(id); }
     for (const info of this.roster) {
       let p = this.players.get(info.id);
-      if (p && (p.role !== info.role || (p.role === 'drums' && p.genre !== info.genre))) { this._dispose(p); p = null; }
+      if (p && p.role !== info.role) { this._dispose(p); p = null; }
       if (!p) {
-        p = { id: info.id, role: info.role, genre: info.genre, chain: null, held: false, offAt: null, voicing: null, noteOn: false };
+        p = { id: info.id, role: info.role, chain: null, held: false, offAt: null, voicing: null, noteOn: false };
         p.chain = info.role === 'harmony' ? this._harmony()
           : info.role === 'bass' ? this._bass()
           : info.role === 'lead' ? this._lead()
-          : info.role === 'drums' ? this._drums(info.genre) : null;
+          : info.role === 'drums' ? this._drums() : null;
         this.players.set(info.id, p);
       }
     }
   }
 
+  /** Accordi deep house: per voce una saw appena detunata + un pulse, ognuno col suo filtro che "sboccia"
+   *  sull'attacco e si richiude; poi chorus, eco dotted ping-pong filtrata, riverbero e sidechain sul kick. */
   _harmony() {
     const n = NEUTRAL_FX.harmony;
-    // una voce monofonica per nota: col portamento ogni voce scivola verso la sua nota nel nuovo accordo
     const mix = new Tone.Gain(1);
-    const voices = Array.from({ length: HARMONY_VOICES }, () => new Tone.Synth({
-      oscillator: { type: 'fatsawtooth', count: 3, spread: 22 },
-      envelope: { attack: 0.08, decay: 0.4, sustain: 0.65, release: RELEASE_S },
-      volume: -16,
-    }).connect(mix));
+    // una voce (due layer) per nota: col portamento ogni voce scivola verso la sua nota nel nuovo accordo
+    const voices = Array.from({ length: HARMONY_VOICES }, () => layeredVoice([
+      new Tone.MonoSynth({
+        oscillator: { type: 'fatsawtooth', count: 2, spread: 14 },
+        envelope: { attack: 0.012, decay: 2.2, sustain: 0.7, release: RELEASE_S },
+        filter: { type: 'lowpass', rolloff: -24, Q: 2.2 },
+        filterEnvelope: { attack: 0.012, decay: 0.7, sustain: 0.3, release: 1.2, baseFrequency: 320, octaves: 3.4 },
+        volume: -21,
+      }),
+      new Tone.MonoSynth({
+        oscillator: { type: 'pulse', width: 0.3 },
+        envelope: { attack: 0.02, decay: 2.5, sustain: 0.6, release: RELEASE_S },
+        filter: { type: 'lowpass', rolloff: -12, Q: 0.7 },
+        filterEnvelope: { attack: 0.04, decay: 1.1, sustain: 0.4, release: 1.2, baseFrequency: 450, octaves: 2.2 },
+        volume: -27,
+      }),
+    ], mix));
+    const hp = new Tone.Filter({ frequency: 190, type: 'highpass', rolloff: -12 }); // lascia spazio a cassa e basso
+    const chorus = new Tone.Chorus({ frequency: 0.6, delayTime: 3, depth: 0.5, spread: 180, wet: 0.45 }).start();
     const vib = new Tone.Vibrato({ frequency: 5.5, depth: 0, type: 'sine' });
-    const filter = new Tone.Filter({ frequency: cutoffFromX(n.x), type: 'lowpass', rolloff: -24, Q: 1.2 });
-    const reverb = new Tone.Reverb({ decay: 3, preDelay: 0.01, wet: n.y });
-    mix.chain(vib, filter, reverb, this.bus);
-    return { voices, vib, filter, reverb, nodes: [...voices, mix, vib, filter, reverb] };
-  }
-
-  _bass() {
-    const synth = new Tone.MonoSynth({
-      oscillator: { type: 'sawtooth' },
-      envelope: { attack: 0.01, decay: 0.25, sustain: 0.7, release: 0.35 },
-      filter: { Q: 2, type: 'lowpass', rolloff: -24 },
-      filterEnvelope: { attack: 0.01, decay: 0.25, sustain: 0.3, release: 0.5, baseFrequency: 140, octaves: 2.6 },
-      portamento: 0.03,
-      volume: -10,
-    });
-    const n = NEUTRAL_FX.bass;
     const filter = new Tone.Filter({ frequency: cutoffFromX(n.x), type: 'lowpass', rolloff: -24, Q: 1 });
-    const reverb = new Tone.Reverb({ decay: 2.2, preDelay: 0.01, wet: n.y });
-    synth.chain(filter, reverb, this.bus);
-    return { voices: [{ synth, offset: 0 }], filter, reverb, nodes: [synth, filter, reverb] };
-  }
-
-  /** Lead monofonico in stile Juno: onda PWM + sub-oscillatore un'ottava sotto, chorus, un filo di delay. */
-  _lead() {
-    const envelope = { attack: 0.012, decay: 0.3, sustain: 0.75, release: 0.45 };
-    const main = new Tone.MonoSynth({
-      oscillator: { type: 'pwm', modulationFrequency: 0.7 },
-      envelope,
-      filter: { Q: 2.5, type: 'lowpass', rolloff: -24 },
-      filterEnvelope: { attack: 0.005, decay: 0.35, sustain: 0.45, release: 0.5, baseFrequency: 650, octaves: 3.2 },
-      portamento: 0.05,
-      volume: -17,
-    });
-    const sub = new Tone.MonoSynth({
-      oscillator: { type: 'square' },
-      envelope,
-      filter: { Q: 0.5, type: 'lowpass', rolloff: -12 },
-      filterEnvelope: { attack: 0.005, decay: 0.3, sustain: 0.6, release: 0.5, baseFrequency: 900, octaves: 1 },
-      portamento: 0.05,
-      volume: -25,
-    });
-    // chorus "I" del Juno-60: ~0.5 Hz, profondo, stereo pieno
-    const chorus = new Tone.Chorus({ frequency: 0.5, delayTime: 3.5, depth: 0.7, spread: 180, wet: 0.6 }).start();
-    const delay = new Tone.FeedbackDelay({ delayTime: '8n.', feedback: 0.25, wet: 0.16 });
-    main.connect(chorus);
-    sub.connect(chorus);
-    const n = NEUTRAL_FX.lead;
-    const filter = new Tone.Filter({ frequency: cutoffFromX(n.x), type: 'lowpass', rolloff: -24, Q: 1.2 });
-    const reverb = new Tone.Reverb({ decay: 3, preDelay: 0.01, wet: n.y });
-    chorus.chain(delay, filter, reverb, this.bus);
+    const reverb = new Tone.Reverb({ decay: 5, preDelay: 0.025, wet: n.y });
+    const duck = new Tone.Gain(1);
+    mix.chain(hp, chorus, vib, filter);
+    const echo = echoSend(filter, reverb, { time: '8n.', feedback: 0.3, level: 0.16 });
+    filter.connect(reverb);
+    reverb.chain(duck, this.bus);
     return {
-      voices: [{ synth: main, offset: 0 }, { synth: sub, offset: -12 }],
-      filter, reverb, nodes: [main, sub, chorus, delay, filter, reverb],
+      voices, vib, filter, reverb, duck, duckDepth: DUCK.harmony, echo: echo[0],
+      nodes: [...voices.flatMap((v) => v.synths), mix, hp, chorus, vib, filter, ...echo, reverb, duck],
     };
   }
 
-  _drums(genre) {
-    const kit = createDrumKit(genre, this.bus);
+  /** Basso deep house: saw con filtro "pluck" e un sub sinusoidale sotto, corto e rotondo. */
+  _bass() {
+    const synth = new Tone.MonoSynth({
+      oscillator: { type: 'sawtooth' },
+      envelope: { attack: 0.005, decay: 0.3, sustain: 0.6, release: 0.12 },
+      filter: { Q: 3, type: 'lowpass', rolloff: -24 },
+      filterEnvelope: { attack: 0.005, decay: 0.18, sustain: 0.2, release: 0.2, baseFrequency: 110, octaves: 2.4 },
+      volume: -15,
+    });
+    const sub = new Tone.MonoSynth({
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.005, decay: 0.2, sustain: 0.9, release: 0.12 },
+      filter: { type: 'lowpass', frequency: 400 },
+      filterEnvelope: { baseFrequency: 400, octaves: 0 },
+      volume: -11,
+    });
+    const mix = new Tone.Gain(1);
+    synth.connect(mix);
+    sub.connect(mix);
+    const n = NEUTRAL_FX.bass;
+    const filter = new Tone.Filter({ frequency: cutoffFromX(n.x), type: 'lowpass', rolloff: -24, Q: 1 });
+    const reverb = new Tone.Reverb({ decay: 2.2, preDelay: 0.01, wet: n.y });
+    mix.chain(filter, reverb, this.bus);
+    return {
+      voices: [{ synth, offset: 0 }, { synth: sub, offset: 0 }],
+      filter, reverb, nodes: [synth, sub, mix, filter, reverb],
+    };
+  }
+
+  /** Basso: sui colpi di BASS_PATTERN, col dito sul pad, suona la nota puntata. Dura fino al colpo dopo. */
+  _bassStep(p, step, time, dur) {
+    const c = BASS_PATTERN[step];
+    if (!p.gate || !p.note || !c || c === '.') return;
+    let gap = 1;
+    while (gap < STEPS && BASS_PATTERN[(step + gap) % STEPS] === '.') gap++;
+    const len = Math.min(gap, 4) * dur * 0.85;
+    const midi = this._noteMidi(p, p.note.index, p.note.octave);
+    const v = c === 'X' ? 1 : 0.85;
+    for (const { synth, offset } of p.chain.voices) synth.triggerAttackRelease(midiToName(midi + offset), len, time, v);
+  }
+
+  /** Lead deep house: piano elettrico tipo Rhodes in FM. Un corpo morbido (rapporto 1:1, l'indice di
+   *  modulazione cala dopo l'attacco) più un "tine" metallico solo sul transiente; tremolo stereo da suitcase,
+   *  un filo di saturazione, eco dotted ping-pong filtrata e un po' di sidechain. Ogni nota nuova viene ribattuta. */
+  _lead() {
+    const body = new Tone.FMSynth({
+      harmonicity: 1,
+      modulationIndex: 5,
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.004, decay: 1.8, sustain: 0.35, release: 0.7 },
+      modulation: { type: 'sine' },
+      modulationEnvelope: { attack: 0.002, decay: 0.45, sustain: 0.18, release: 0.5 },
+      portamento: 0.015,
+      volume: -22,
+    });
+    const tine = new Tone.FMSynth({
+      harmonicity: 7,
+      modulationIndex: 2.2,
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.002, decay: 0.18, sustain: 0, release: 0.15 },
+      modulation: { type: 'sine' },
+      modulationEnvelope: { attack: 0.002, decay: 0.08, sustain: 0, release: 0.1 },
+      portamento: 0.015,
+      volume: -33,
+    });
+    const mix = new Tone.Gain(1);
+    body.connect(mix);
+    tine.connect(mix);
+    const hp = new Tone.Filter({ frequency: 220, type: 'highpass', rolloff: -12 });
+    const warmth = new Tone.Distortion({ distortion: 0.12, oversample: '2x', wet: 0.25 });
+    const trem = new Tone.Tremolo({ frequency: 4.2, depth: 0.35, spread: 180 }).start(); // stereo: L e R in controfase
+    const n = NEUTRAL_FX.lead;
+    const filter = new Tone.Filter({ frequency: cutoffFromX(n.x), type: 'lowpass', rolloff: -24, Q: 0.9 });
+    const reverb = new Tone.Reverb({ decay: 3.2, preDelay: 0.02, wet: n.y });
+    const duck = new Tone.Gain(1);
+    mix.chain(hp, warmth, trem, filter);
+    const echo = echoSend(filter, reverb, { time: '8n.', feedback: 0.33, level: 0.18 });
+    filter.connect(reverb);
+    reverb.chain(duck, this.bus);
+    return {
+      voices: [{ synth: body, offset: 0 }, { synth: tine, offset: 0 }],
+      filter, reverb, duck, duckDepth: DUCK.lead, echo: echo[0], retrigger: true,
+      nodes: [body, tine, mix, hp, warmth, trem, filter, ...echo, reverb, duck],
+    };
+  }
+
+  /** true se in questo step suona una cassa (di un qualsiasi giocatore drums con il kick acceso) */
+  _kickAt(step) {
+    if (KICK < 0 || DRUM_PARTS[KICK].pattern[step] === '.') return false;
+    for (const p of this.players.values()) {
+      if (p.role === 'drums' && this.drumState.get(p.id)?.has(KICK)) return true;
+    }
+    return false;
+  }
+
+  _drums() {
+    const kit = createDrumKit(this.bus);
     return { kit, nodes: [kit] };
   }
 
@@ -212,6 +320,7 @@ export class Engine {
   }
 
   _chordOff(p) {
+    if (p.role === 'bass') { p.gate = false; return; } // la nota in corso finisce da sola
     if (MELODIC_ROLES.includes(p.role)) {
       if (p.noteOn) { p.chain.voices.forEach((v) => v.synth.triggerRelease()); p.noteOn = false; }
       return;
@@ -241,15 +350,24 @@ export class Engine {
     if (p.role === 'harmony') p.chain.vib.depth.rampTo(clamp(v, 0, 1) * 0.8, 0.05);
   }
 
-  /** bass e lead: nota puntata -> nota della pentatonica della key, più lo spostamento d'ottava */
+  _noteMidi(p, index, octave) {
+    const oct = clamp(Number.isInteger(octave) ? octave : 0, ...OCTAVE_RANGE[p.role]);
+    return scaleMidi(this.scale, index, ROOT_FLOOR[p.role]) + 12 * oct;
+  }
+
+  /** bass e lead: nota puntata -> nota della pentatonica della key, più lo spostamento d'ottava.
+   *  bass: la nota si memorizza e la suona il sequencer a tempo; lead: suona subito. */
   _bassNote(p, index, octave) {
     if (!MELODIC_ROLES.includes(p.role) || !Number.isInteger(index)) return;
-    const oct = clamp(Number.isInteger(octave) ? octave : 0, ...OCTAVE_RANGE[p.role]);
-    const midi = scaleMidi(this.scale, index, ROOT_FLOOR[p.role]) + 12 * oct;
+    if (p.role === 'bass') { p.note = { index, octave }; p.gate = true; return; }
+    const midi = this._noteMidi(p, index, octave);
+    if (p.noteOn && midi === p.lastMidi) return; // stessa nota: continua a suonare
     for (const { synth, offset } of p.chain.voices) {
       const note = midiToName(midi + offset);
-      if (p.noteOn) synth.setNote(note); else synth.triggerAttack(note);
+      // retrigger: ogni nota nuova viene ribattuta (piano elettrico); altrimenti legato
+      if (p.noteOn && !p.chain.retrigger) synth.setNote(note); else synth.triggerAttack(note);
     }
+    p.lastMidi = midi;
     p.noteOn = true;
   }
 }

@@ -4,7 +4,6 @@
 import { createDisplay } from '../shared/display.js';
 import { ROLES, NEUTRAL_FX, FX_RESET_S, PLAYER_COLORS } from '../shared/constants.js';
 import { chordsFor } from '../shared/chords.js';
-import { GENRES } from '../shared/drums.js';
 import { MELODIC_ROLES, scaleLabel, scaleNotes, validScale } from '../shared/keys.js';
 
 export function createPanels(container) {
@@ -19,12 +18,12 @@ export function createPanels(container) {
     el.innerHTML = '<div class="lcd panel-lcd"></div>';
     container.appendChild(el);
     const d = createDisplay(el.firstChild);
-    d.setMode(role === 'drums' ? 'drums' : 'chords', 'trap');
+    d.setMode(role === 'drums' ? 'drums' : 'chords');
     d.setSector(-1);
     panels.set(role, { role, el, d, focus: null });
   }
 
-  const tag = (role, genre) => (role === 'drums' ? `drums ${GENRES[genre]?.label || ''}` : `${role} ${scaleLabel(scale)}`);
+  const tag = (role) => (role === 'drums' ? 'drums' : `${role} ${scaleLabel(scale)}`);
 
   function setScale(s) {
     scale = validScale(s);
@@ -53,7 +52,7 @@ export function createPanels(container) {
         };
         players.set(info.id, p);
       }
-      Object.assign(p, { name: info.name, role: info.role, genre: info.genre });
+      Object.assign(p, { name: info.name, role: info.role });
     }
     for (const panel of panels.values()) {
       const mine = list.filter((q) => q.role === panel.role).map((q) => players.get(q.id));
@@ -79,10 +78,10 @@ export function createPanels(container) {
     const p = players.get(panel.focus);
     const role = panel.role;
     if (role === 'drums') {
-      panel.d.setMode('drums', p?.genre);
+      panel.d.setMode('drums');
       panel.d.setActive(p?.drums || []);
     }
-    panel.d.setStatus({ role, tag: tag(role, p?.genre), octave: MELODIC_ROLES.includes(role) && p ? p.octave : null });
+    panel.d.setStatus({ role, tag: tag(role), octave: MELODIC_ROLES.includes(role) && p ? p.octave : null });
     panel.d.setSector(p ? p.sector : -1);
     refreshPlaying(panel);
   }

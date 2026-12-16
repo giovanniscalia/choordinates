@@ -4,7 +4,6 @@ import os from 'node:os';
 import { Server } from 'socket.io';
 import { MSG, FORWARDED, VOLATILE } from '../shared/messages.js';
 import { ROLES, DEFAULT_BPM, MIN_BPM, MAX_BPM, clamp } from '../shared/constants.js';
-import { validGenre } from '../shared/drums.js';
 import { validScale } from '../shared/keys.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -29,7 +28,7 @@ export function lanAddresses() {
   return out.map((o) => o.address);
 }
 
-const listPlayers = () => [...room.players.values()].map(({ id, name, role, genre }) => ({ id, name, role, genre }));
+const listPlayers = () => [...room.players.values()].map(({ id, name, role }) => ({ id, name, role }));
 const broadcastPlayers = () => io.to(ROOM).emit(MSG.PLAYERS, listPlayers());
 const roomState = () => ({ bpm: room.bpm, running: room.running, scale: room.scale, host: !!room.hostId });
 const broadcastState = () => io.to(ROOM).emit(MSG.ROOM_STATE, roomState());
@@ -93,7 +92,6 @@ io.on('connection', (socket) => {
       name,
       role,
       client,
-      genre: validGenre(req?.genre),
     };
     room.players.set(socket.id, player);
     socket.join(ROOM);

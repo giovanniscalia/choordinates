@@ -43,9 +43,6 @@ input { user-select: text; -webkit-user-select: text; }
 .sect { display: block; margin-bottom: 8px; }
 .roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .roles .key { padding: 0 4px; }
-.genres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; }
-.genres .key { height: 32px; padding: 0 6px; }
-.genres .key.sel .led { background: var(--accent); }
 .roles .key { height: 44px; }
 .roles .key.sel .led { background: var(--accent); }
 .lobby-body > .row { margin-top: auto; }

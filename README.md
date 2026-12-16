@@ -36,10 +36,10 @@ Un giocatore per strumento: se lo strumento scelto è già preso, il controller 
 
 | ruolo | cosa fa |
 |---|---|
-| harmony | i 7 accordi di settima dell'arco (es. in A major: Dmaj7, Amaj7, E7, Bm7, F♯m7, C♯m7, G♯ø) derivano dalla key dell'host. Punti l'accordo, tocchi per suonarlo (con un glide veloce dal precedente), trascini per filtro (X) e riverbero (Y), scuoti per il vibrato |
-| bass | l'arco mostra la pentatonica della key (un'ottava, una nota per settore): punti la nota, tocchi il pad per suonarla (col dito giù, puntando un'altra nota la suoni legata), trascini per filtro e riverbero. **oct -/+** sposta l'ottava (bass da 0 a +3) |
+| harmony | pad deep house. I 7 accordi di settima dell'arco (es. in A major: Dmaj7, Amaj7, E7, Bm7, F♯m7, C♯m7, G♯ø) derivano dalla key dell'host. Punti l'accordo, tocchi per suonarlo (con un glide veloce dal precedente), trascini per filtro (X) e riverbero (Y), scuoti per il vibrato |
+| bass | basso deep house a ritmo fisso (3 note per battuta, `BASS_PATTERN` in `shared/drums.js`), a tempo con la batteria. L'arco mostra la pentatonica della key: col dito sul pad il basso suona, la nota di ogni colpo è quella che punti in quel momento; trascini per filtro e riverbero. **oct -/+** sposta l'ottava (da 0 a +3) |
 | lead | come bass (ottava da -2 a +2), due ottave più su, con un timbro in stile Juno (PWM + sub, chorus, delay) |
-| drums | scegli il genere nella lobby; punti una parte del kit (kick, snare, clap, c.hat, o.hat, perc, tom) e tocchi il pad per accenderne o spegnerne il pattern. Il sequencer gira sempre, al bpm dell'host |
+| drums | campioni in `public/drums/` con pattern deep house (cassa dritta). Punti una parte (kick, rim, closed hat, open hat; il closed hat chiude l'open hat) e tocchi il pad per accenderne o spegnerne il pattern. Il sequencer gira sempre, al bpm dell'host |
 
 Il logo dell'host va in `public/logo.png` (spazio quadrato sopra i giocatori).
 
@@ -48,7 +48,7 @@ Il logo dell'host va in `public/logo.png` (spazio quadrato sopra i giocatori).
 - `server/` Express + Socket.IO: stanza unica (key, bpm, giocatori p1, p2, ...) e inoltro dei messaggi
 - `controller/` pagina del telefono (bussola, pad, sensori); il display LCD condiviso con l'host è in `shared/display.js`
 - `host/` audio (Tone.js, Tonal.js), quattro pannelli (uno per strumento, uguali al display del controller) e QR
-- `shared/` scale (`keys.js`: toniche e modi), accordi per modo (`chords.js`), batteria (`drums.js`: parti e pattern per genere), messaggi, costanti, stile
+- `shared/` scale (`keys.js`: toniche e modi), accordi per modo (`chords.js`), batteria e basso (`drums.js`: campioni, pattern, ritmo del basso), messaggi, costanti, stile
 
 ## Alternativa: Cloudflare Tunnel o ngrok
 
