@@ -78,6 +78,8 @@ body {
   text-transform: lowercase;
   -webkit-font-smoothing: antialiased;
 }
+/* selezione nel colore del segnale */
+::selection { background: var(--accent); color: var(--cap); }
 
 .module {
   background: var(--surface);

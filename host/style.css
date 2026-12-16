@@ -45,6 +45,7 @@ body { height: 100vh; padding: var(--s-4); }
 .led-beat { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--lcd-px); transition: background-color var(--d-ui) var(--ease-out); }
 .led-beat.on { background: var(--accent); transition-duration: 0s; }
 .p-block > .cell { align-items: stretch; }
+.players { scrollbar-width: thin; scrollbar-color: var(--lcd-rule) transparent; }
 .players { height: 100%; min-height: 96px; padding: var(--s-2) var(--s-3); font-size: var(--lcd-l); line-height: 1.15; overflow-y: auto; }
 .players .row { display: flex; align-items: center; gap: var(--s-2); padding: 2px 0; }
 .players .chip { width: 10px; height: 10px; border: 1px solid var(--lcd-px); flex: none; }
