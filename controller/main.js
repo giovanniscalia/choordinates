@@ -2,10 +2,10 @@ import '../shared/te.css';
 import './style.css';
 import { MSG } from '../shared/messages.js';
 import { ROLES, NEUTRAL_FX, SEND_HZ, FX_RESET_S, clamp, clamp01 } from '../shared/constants.js';
-import { HOME_INDEX, SECTOR_COUNT, chordsFor } from '../shared/chords.js';
+import { HOME_INDEX, SECTOR_COUNT, chordsFor, melodicNotes } from '../shared/chords.js';
 import { DRUM_PARTS, DRUM_COUNT } from '../shared/drums.js';
 import {
-  MELODIC_ROLES, OCTAVE_RANGE, validScale, scaleLabel, scaleNotes, scaleSteps,
+  MELODIC_ROLES, OCTAVE_RANGE, validScale, scaleLabel, scaleSteps,
 } from '../shared/keys.js';
 import { CircularEMA, SectorTracker, relativeAngle, wrap360 } from './heading.js';
 import { createSensors } from './sensors.js';
@@ -26,6 +26,7 @@ const S = {
   role: 'harmony', name: '', joined: false,
   online: false, host: false, bpm: 100,
   scale: validScale(null), // key decisa dall'host
+  chord: null, // accordo di harmony seguito da bass e lead (null = tonica)
   sim: false, simHeading: 0, simShake: false,
   center: null, angle: 90, sector: HOME_INDEX,
   holding: false, // dito sul pad (harmony, bass, lead)
@@ -120,6 +121,12 @@ function applyState(s) {
     S.scale = sc;
     if (changed && S.joined) applyScale();
   }
+  if ('chord' in s) {
+    const c = Number.isInteger(s.chord) ? s.chord : null;
+    const changed = c !== S.chord;
+    S.chord = c;
+    if (changed && S.joined && melodic()) display.setChords(melodicNotes(S.scale, S.chord));
+  }
   if (S.joined) display.setStatus({ bpm: S.bpm });
   showConnection();
 }
@@ -184,7 +191,7 @@ function applyScale() {
   if (melodic()) {
     tracker.setCount(scaleSteps(S.scale));
     S.sector = tracker.sector;
-    display.setChords(scaleNotes(S.scale));
+    display.setChords(melodicNotes(S.scale, S.chord));
   }
   const tag = S.role === 'drums' ? 'drums' : `${S.role} ${scaleLabel(S.scale)}`;
   display.setStatus({ role: S.role, tag });

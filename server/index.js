@@ -5,6 +5,7 @@ import { Server } from 'socket.io';
 import { MSG, FORWARDED, VOLATILE } from '../shared/messages.js';
 import { ROLES, DEFAULT_BPM, MIN_BPM, MAX_BPM, clamp } from '../shared/constants.js';
 import { validScale } from '../shared/keys.js';
+import { SECTOR_COUNT } from '../shared/chords.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOM = 'main'; // stanza unica, sempre attiva
@@ -14,7 +15,7 @@ const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: true } });
 
 /** Stato della stanza. bpm e scale li decide l'host; restano anche se l'host si ricarica. */
-const room = { hostId: null, hosts: [], players: new Map(), bpm: DEFAULT_BPM, running: false, scale: validScale(null) };
+const room = { hostId: null, hosts: [], players: new Map(), bpm: DEFAULT_BPM, running: false, scale: validScale(null), chord: null };
 
 export function lanAddresses() {
   const out = [];
@@ -30,7 +31,7 @@ export function lanAddresses() {
 
 const listPlayers = () => [...room.players.values()].map(({ id, name, role }) => ({ id, name, role }));
 const broadcastPlayers = () => io.to(ROOM).emit(MSG.PLAYERS, listPlayers());
-const roomState = () => ({ bpm: room.bpm, running: room.running, scale: room.scale, host: !!room.hostId });
+const roomState = () => ({ bpm: room.bpm, running: room.running, scale: room.scale, chord: room.chord, host: !!room.hostId });
 const broadcastState = () => io.to(ROOM).emit(MSG.ROOM_STATE, roomState());
 
 /** Nome automatico: il più basso libero tra p1, p2, ... */
@@ -59,6 +60,8 @@ io.on('connection', (socket) => {
     if (Number.isFinite(s?.bpm)) room.bpm = clamp(Math.round(s.bpm), MIN_BPM, MAX_BPM);
     if (typeof s?.running === 'boolean') room.running = s.running;
     if (s?.scale) room.scale = validScale(s.scale);
+    // accordo seguito da bass e lead (indice nell'arco di harmony, null = tonica)
+    if (s && 'chord' in s) room.chord = Number.isInteger(s.chord) && s.chord >= 0 && s.chord < SECTOR_COUNT ? s.chord : null;
     broadcastState();
   });
 

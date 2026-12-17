@@ -3,14 +3,15 @@
 // seguono l'ultimo giocatore che si è mosso o ha suonato (di solito ce n'è uno solo).
 import { createDisplay } from '../shared/display.js';
 import { ROLES, NEUTRAL_FX, FX_RESET_S, PLAYER_COLORS } from '../shared/constants.js';
-import { chordsFor } from '../shared/chords.js';
-import { MELODIC_ROLES, scaleLabel, scaleNotes, validScale } from '../shared/keys.js';
+import { chordsFor, melodicNotes } from '../shared/chords.js';
+import { MELODIC_ROLES, scaleLabel, validScale } from '../shared/keys.js';
 
 export function createPanels(container) {
   const panels = new Map(); // role -> { el, d, focus }
   const players = new Map(); // id -> stato del giocatore
   const usedSlots = new Set();
   let scale = validScale(null);
+  let chord = null; // accordo seguito da bass e lead
 
   for (const role of ROLES) {
     const el = document.createElement('div');
@@ -29,9 +30,15 @@ export function createPanels(container) {
     scale = validScale(s);
     for (const [role, p] of panels) {
       if (role === 'harmony') p.d.setChords(chordsFor(scale));
-      if (MELODIC_ROLES.includes(role)) p.d.setChords(scaleNotes(scale));
+      if (MELODIC_ROLES.includes(role)) p.d.setChords(melodicNotes(scale, chord));
       refreshPanel(p);
     }
+  }
+
+  /** Nuovo accordo di harmony: cambiano le note sull'arco di bass e lead. */
+  function setChord(c) {
+    chord = Number.isInteger(c) ? c : null;
+    for (const role of MELODIC_ROLES) panels.get(role).d.setChords(melodicNotes(scale, chord));
   }
 
   /** Lista dei giocatori dal server. Ritorna id -> colore (per la lista players). */
@@ -93,6 +100,7 @@ export function createPanels(container) {
 
   return {
     setScale,
+    setChord,
     setPlayers,
     aim(id, { angle, sector, octave }) {
       const p = touch(id);

@@ -10,16 +10,16 @@ export const MSG = {
   FX_END: 'fx:end',
   SHAKE: 'shake', // { intensity } 0-1
   AIM: 'aim', // { angle, sector, octave } angolo 0-180 calibrato, settore puntato, ottava (bass/lead)
-  BASS_NOTE: 'bass:note', // { index, octave } nota puntata della pentatonica (bass e lead)
+  BASS_NOTE: 'bass:note', // { index, octave } settore puntato della pentatonica dell'accordo (bass e lead)
   DRUM_SET: 'drum:set', // { parts: [indici delle parti accese] }
 
   // Host <-> server
   HOST_CREATE: 'host:create', // -> ack { ok, players, ...stato stanza }
-  HOST_STATE: 'host:state', // { bpm, running, scale: { tonic, mode } }
+  HOST_STATE: 'host:state', // { bpm, running, scale: { tonic, mode }, chord } chord = accordo seguito da bass e lead
   HOST_ACTIVE: 'host:active', // server -> host: sei di nuovo l'host attivo (un altro host si è chiuso)
   // Server -> tutti nella stanza
   PLAYERS: 'players', // [{ id, name, role }]
-  ROOM_STATE: 'room:state', // { bpm, running, scale, host }
+  ROOM_STATE: 'room:state', // { bpm, running, scale, chord, host }
 };
 
 /** Eventi che il server inoltra dal controller all'host. */

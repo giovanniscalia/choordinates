@@ -26,6 +26,8 @@ const engine = new Engine({
     led.classList.add('on');
     setTimeout(() => led.classList.remove('on'), beat === 0 ? 140 : 70);
   },
+  // bass e lead seguono l'accordo di harmony: si aggiornano i pannelli e i controller
+  onHarmony: (chord) => { panels.setChord(chord); pushState(); },
 });
 
 const socket = io({ transports: ['websocket', 'polling'] });
@@ -33,7 +35,7 @@ const socket = io({ transports: ['websocket', 'polling'] });
 // key e bpm della stanza: li decide l'host e li manda a tutti i controller
 let scale = validScale(null);
 function pushState() {
-  if (socket.connected) socket.emit(MSG.HOST_STATE, { bpm: engine.bpm, running: engine.running, scale });
+  if (socket.connected) socket.emit(MSG.HOST_STATE, { bpm: engine.bpm, running: engine.running, scale, chord: engine.chord });
 }
 
 function setScale(s) {
