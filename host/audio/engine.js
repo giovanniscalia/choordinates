@@ -1,11 +1,11 @@
 import * as Tone from 'tone';
-import { chordsFor } from '../../shared/chords.js';
+import { chordsFor, melodicMidi } from '../../shared/chords.js';
 import {
   DEFAULT_BPM, MIN_BPM, MAX_BPM, NEUTRAL_FX, RELEASE_S, FX_RESET_S, CHORD_GLIDE_S, HARMONY_VOICES,
   cutoffFromX, clamp,
 } from '../../shared/constants.js';
 import { nextVoicing, midiToName } from './voicing.js';
-import { MELODIC_ROLES, OCTAVE_RANGE, ROOT_FLOOR, scaleMidi, validScale } from '../../shared/keys.js';
+import { MELODIC_ROLES, OCTAVE_RANGE, ROOT_FLOOR, validScale } from '../../shared/keys.js';
 import { createDrumKit } from './drums.js';
 import { createPad, createLead } from './patches.js';
 import { BASS_PATTERN, DRUM_PARTS, STEPS } from '../../shared/drums.js';
@@ -25,12 +25,13 @@ function pump(chain, time, beat) {
 }
 
 export class Engine {
-  /** cb: { onBeat(beat), onChord(playerId, index|null) } */
+  /** cb: { onBeat(beat), onChord(playerId, index|null), onHarmony(index|null) } */
   constructor(cb = {}) {
     this.cb = cb;
     this.started = false;
     this.players = new Map(); // id -> { id, role, chain, held, voicing, noteOn }
     this.scale = validScale(null); // key della stanza, decisa sull'host
+    this.chord = null; // ultimo accordo di harmony (resta dopo il rilascio): bass e lead lo seguono
     this.roster = [];
     this.bpm = DEFAULT_BPM;
     this.step = 0;
@@ -99,6 +100,7 @@ export class Engine {
 
   _applyRoster() {
     const ids = new Set(this.roster.map((p) => p.id));
+    if (!this.roster.some((p) => p.role === 'harmony')) this._setChord(null); // senza harmony: accordo di tonica
     for (const [id, p] of this.players) if (!ids.has(id)) { this._dispose(p); this.players.delete(id); }
     for (const info of this.roster) {
       let p = this.players.get(info.id);
@@ -232,6 +234,7 @@ export class Engine {
     p.voicing = midi;
     p.held = true;
     this.cb.onChord?.(p.id, index);
+    this._setChord(index);
   }
 
   _chordOff(p) {
@@ -267,10 +270,26 @@ export class Engine {
 
   _noteMidi(p, index, octave) {
     const oct = clamp(Number.isInteger(octave) ? octave : 0, ...OCTAVE_RANGE[p.role]);
-    return scaleMidi(this.scale, index, ROOT_FLOOR[p.role]) + 12 * oct;
+    return melodicMidi(this.scale, this.chord, index, ROOT_FLOOR[p.role]) + 12 * oct;
   }
 
-  /** bass e lead: nota puntata -> nota della pentatonica della key, più lo spostamento d'ottava.
+  /** Cambia l'accordo seguito da bass e lead. Il basso lo prende al colpo dopo (lo suona il sequencer);
+   *  il lead, se tiene una nota, scivola col portamento sulla stessa funzione nel nuovo accordo. */
+  _setChord(index) {
+    const c = Number.isInteger(index) ? index : null;
+    if (c === this.chord) return;
+    this.chord = c;
+    for (const p of this.players.values()) {
+      if (p.role !== 'lead' || !p.noteOn || !p.leadNote) continue;
+      const midi = this._noteMidi(p, p.leadNote.index, p.leadNote.octave);
+      if (midi === p.lastMidi) continue; // nota comune ai due accordi: resta ferma
+      for (const { synth, offset } of p.chain.voices) synth.setNote(midiToName(midi + offset));
+      p.lastMidi = midi;
+    }
+    this.cb.onHarmony?.(c);
+  }
+
+  /** bass e lead: settore puntato -> nota della pentatonica dell'accordo corrente, più lo spostamento d'ottava.
    *  bass: la nota si memorizza e la suona il sequencer a tempo; lead: suona subito. */
   _bassNote(p, index, octave) {
     if (!MELODIC_ROLES.includes(p.role) || !Number.isInteger(index)) return;
@@ -283,6 +302,7 @@ export class Engine {
       if (p.noteOn && !p.chain.retrigger) synth.setNote(note); else synth.triggerAttack(note);
     }
     p.chain.onNote?.();
+    p.leadNote = { index, octave };
     p.lastMidi = midi;
     p.noteOn = true;
   }

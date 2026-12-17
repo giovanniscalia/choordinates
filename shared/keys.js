@@ -1,6 +1,7 @@
 // Tonalità (key) scelta sull'host e valida per tutta la stanza: tonica + modo.
-// bass e lead puntano sull'arco la scala "melodica" del modo, una sola ottava
-// (pentatonica, o pentatonica + blue note nei modi blues); l'ottava la sposta il giocatore. Gli accordi di harmony sono in chords.js.
+// Qui la scala "melodica" fissa del modo, una sola ottava (pentatonica, o pentatonica + blue note
+// nei modi blues). bass e lead la usano solo nei modi blues: in major/minor seguono una pentatonica
+// costruita sull'accordo di harmony (melodicNotes/melodicMidi in chords.js). L'ottava la sposta il giocatore.
 import { Interval, Note } from 'tonal';
 
 export const TONICS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
