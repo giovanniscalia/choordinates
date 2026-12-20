@@ -37,8 +37,8 @@ Un giocatore per strumento: se lo strumento scelto è già preso, il controller 
 | ruolo | cosa fa |
 |---|---|
 | harmony | pad polifonico anni '80 (saw detunate, chorus Juno, hall; patch in `host/audio/patches.js`). I 7 accordi di settima dell'arco (es. in A major: Dmaj7, Amaj7, E7, Bm7, F♯m7, C♯m7, G♯ø) derivano dalla key dell'host. Punti l'accordo, tocchi per suonarlo (con un glide veloce dal precedente), trascini per filtro (X) e riverbero (Y), scuoti per il vibrato |
-| bass | basso deep house a ritmo fisso (3 note per battuta, `BASS_PATTERN` in `shared/drums.js`), a tempo con la batteria. L'arco mostra una pentatonica costruita sull'accordo che sta suonando harmony (il primo settore è sempre la radice; senza accordi vale quello di tonica, cioè la pentatonica della key), così basso e lead non cozzano mai con gli accordi: col dito sul pad il basso suona, la nota di ogni colpo è quella che punti in quel momento; trascini per filtro e riverbero. **oct -/+** sposta l'ottava (da 0 a +3) |
-| lead | come bass (ottava da -2 a +2), due ottave più su, con un lead synthwave: supersaw ottonosa + FM un'ottava sopra, vibrato ritardato, chorus, ping-pong e riverbero (patch in `host/audio/patches.js`). Se tieni una nota quando cambia l'accordo, scivola sulla stessa funzione nel nuovo accordo |
+| bass | basso reese (due saw desintonizzate con un po' di drive + sub sinusoidale, patch in `host/audio/patches.js`), con un po' di sidechain sulla cassa. L'arco ha 3 settori: radice, terza e quinta dell'accordo che sta suonando harmony (senza accordi vale quello di tonica), così il basso sta sempre sull'accordo: col dito sul pad suona e tiene la nota puntata, puntandone un'altra scivola legato; se cambia l'accordo mentre tieni, passa alla stessa funzione nel nuovo accordo. Trascinando muovi solo il filtro (il basso non ha riverbero). **oct -/+** sposta l'ottava (da 0 a +3) |
+| arp | arpeggio a sedicesimi, a tempo con il transport, sulle note dell'accordo che sta suonando harmony (1 3 5 7, a partire sempre dalla radice; senza accordi vale quello di tonica): quando cambia l'accordo, l'arpeggio lo segue al sedicesimo dopo. La bussola sceglie il pattern (up, down, up-dn, pedal sulla radice, skip), col dito sul pad suona; trascini per filtro e riverbero. **oct -/+** sposta l'ottava (da -1 a +1). Suono: pluck PWM con un filo di FM "vetro" due ottave sopra, highpass, chorus, ping-pong e riverbero (patch in `host/audio/patches.js`) |
 | drums | campioni in `public/drums/` con pattern deep house (cassa dritta). Punti una parte (kick, rim, closed hat, open hat; il closed hat chiude l'open hat) e tocchi il pad per accenderne o spegnerne il pattern. Il sequencer gira sempre, al bpm dell'host |
 
 Il logo dell'host va in `public/logo.png` (spazio quadrato sopra i giocatori).
@@ -48,7 +48,7 @@ Il logo dell'host va in `public/logo.png` (spazio quadrato sopra i giocatori).
 - `server/` Express + Socket.IO: stanza unica (key, bpm, giocatori p1, p2, ...) e inoltro dei messaggi
 - `controller/` pagina del telefono (bussola, pad, sensori); il display LCD condiviso con l'host è in `shared/display.js`
 - `host/` audio (Tone.js, Tonal.js), quattro pannelli (uno per strumento, uguali al display del controller) e QR
-- `shared/` scale (`keys.js`: toniche e modi), accordi per modo (`chords.js`), batteria e basso (`drums.js`: campioni, pattern, ritmo del basso), messaggi, costanti, stile
+- `shared/` scale (`keys.js`: toniche e modi), accordi per modo (`chords.js`), batteria (`drums.js`: campioni e pattern), messaggi, costanti, stile
 
 ## Alternativa: Cloudflare Tunnel o ngrok
 

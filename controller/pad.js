@@ -1,5 +1,5 @@
 // Modulo inferiore: pad tattile con Pointer Events.
-// harmony, bass e lead: il tocco suona ciò che la bussola punta, trascinando si passa a filtro (X) e riverbero (Y).
+// harmony, bass e arp: il tocco suona ciò che la bussola punta, trascinando si passa a filtro (X) e riverbero (Y).
 // drums: il tocco accende/spegne la parte puntata.
 import { FX_THRESHOLD_PX, clamp01 } from '../shared/constants.js';
 
@@ -114,7 +114,7 @@ export function createPad(el, cb) {
     setRole(r) {
       if (active !== null) end({ pointerId: active });
       role = r;
-      el.classList.remove('role-harmony', 'role-bass', 'role-lead', 'role-drums');
+      el.classList.remove('role-harmony', 'role-bass', 'role-arp', 'role-drums');
       el.classList.add(`role-${r}`);
       if (r !== 'drums') $('#padMsg').innerHTML = '';
     },

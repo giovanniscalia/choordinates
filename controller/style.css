@@ -62,7 +62,7 @@ input { user-select: text; -webkit-user-select: text; }
 #play { display: grid; grid-template-rows: 1fr 2fr; gap: var(--s-2); }
 /* dal computer (fallback sim): stessa proporzione del telefono, centrata */
 @media (min-width: 700px) { #play { max-width: 560px; margin: 0 auto; } }
-/* tasti oct: solo bass e lead */
+/* tasti oct: solo bass e arp */
 .melodic-only { display: none; }
 #play.melodic .melodic-only { display: flex; }
 .compass { display: flex; flex-direction: column; padding: var(--s-2); gap: var(--s-2); }
@@ -105,6 +105,7 @@ input { user-select: text; -webkit-user-select: text; }
 .pad-msg small { font-size: var(--lcd-m); color: var(--slot-ink); }
 .pad.role-drums .pad-msg { display: flex; }
 .pad.role-drums .pad-label { display: none; }
+.pad.role-bass .pad-label.left { display: none; } /* il basso non ha riverbero */
 
 @media (prefers-reduced-motion: reduce) {
   .cursor { scale: 1; transition-property: opacity, background-color; }

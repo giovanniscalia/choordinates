@@ -11,7 +11,7 @@ export function createPanels(container) {
   const players = new Map(); // id -> stato del giocatore
   const usedSlots = new Set();
   let scale = validScale(null);
-  let chord = null; // accordo seguito da bass e lead
+  let chord = null; // accordo seguito da bass e arp
 
   for (const role of ROLES) {
     const el = document.createElement('div');
@@ -30,15 +30,15 @@ export function createPanels(container) {
     scale = validScale(s);
     for (const [role, p] of panels) {
       if (role === 'harmony') p.d.setChords(chordsFor(scale));
-      if (MELODIC_ROLES.includes(role)) p.d.setChords(melodicNotes(scale, chord));
+      if (MELODIC_ROLES.includes(role)) p.d.setChords(melodicNotes(scale, chord, role));
       refreshPanel(p);
     }
   }
 
-  /** Nuovo accordo di harmony: cambiano le note sull'arco di bass e lead. */
+  /** Nuovo accordo di harmony: cambiano le note sull'arco del basso. */
   function setChord(c) {
     chord = Number.isInteger(c) ? c : null;
-    for (const role of MELODIC_ROLES) panels.get(role).d.setChords(melodicNotes(scale, chord));
+    for (const role of MELODIC_ROLES) panels.get(role).d.setChords(melodicNotes(scale, chord, role));
   }
 
   /** Lista dei giocatori dal server. Ritorna id -> colore (per la lista players). */
@@ -115,7 +115,7 @@ export function createPanels(container) {
         if (MELODIC_ROLES.includes(p.role)) panel.d.setStatus({ octave: p.octave });
       }
     },
-    /** harmony: accordo; bass/lead: nota. null = rilascio */
+    /** harmony: accordo; bass: nota; arp: pattern. null = rilascio */
     play(id, index) {
       const p = touch(id);
       if (!p || p.role === 'drums') return;

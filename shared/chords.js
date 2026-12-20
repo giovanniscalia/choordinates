@@ -3,7 +3,7 @@
 // sottodominante, tonica, dominante, poi gli altri gradi.
 // `symbol` è letto da Tonal.js, `display` è il nome mostrato (pixel font).
 import { Interval, Note } from 'tonal';
-import { prettyNote, scaleMidi, scaleNotes, validScale } from './keys.js';
+import { prettyNote, validScale } from './keys.js';
 
 // [intervallo dalla tonica, tipo di accordo Tonal, grado]
 const TABLE = {
@@ -28,43 +28,65 @@ export function chordsFor(scale) {
   });
 }
 
-// ---------- note di bass e lead: una pentatonica per ogni accordo ----------
-// I 5 settori dell'arco sono funzioni rispetto all'accordo che suona (il primo è sempre la radice),
-// non note fisse della key. Per ogni tipo di accordo: niente note mezzo tono sopra una nota
-// dell'accordo (le "avoid note") e tutte dentro la key, per ogni accordo di TABLE major/minor.
-// Senza accordo vale quello di tonica (HOME_INDEX): I maj7 e i m7 danno proprio le pentatoniche
-// maggiore e minore della key. I modi blues restano sulla loro scala fissa (con la blue note).
-const CHORD_PENTA = {
-  maj7: { notes: ['1P', '2M', '3M', '5P', '6M'], degrees: ['1', '2', '3', '5', '6'] },
-  7: { notes: ['1P', '2M', '3M', '5P', '6M'], degrees: ['1', '2', '3', '5', '6'] },
-  m7: { notes: ['1P', '3m', '4P', '5P', '7m'], degrees: ['1', '♭3', '4', '5', '♭7'] },
-  m7b5: { notes: ['1P', '3m', '4P', '5d', '7m'], degrees: ['1', '♭3', '4', '♭5', '♭7'] },
-  dim7: { notes: ['1P', '2M', '3m', '5d', '6M'], degrees: ['1', '2', '♭3', '♭5', '°7'] },
-};
-const FOLLOWS_CHORDS = ['major', 'minor'];
+// ---------- bass e arp: seguono l'accordo di harmony ----------
+// Senza accordo vale quello di tonica (HOME_INDEX). Il primo settore / la prima nota è sempre la radice.
 
-/** Accordo di riferimento per bass e lead: quello suonato (indice) o, se null, quello di tonica. */
+/** Accordo di riferimento: quello suonato (indice) o, se null, quello di tonica. */
 function refChord(scale, chordIndex) {
-  const s = validScale(scale);
-  if (!FOLLOWS_CHORDS.includes(s.mode)) return null;
-  const list = chordsFor(s);
+  const list = chordsFor(scale);
   return list[Number.isInteger(chordIndex) && list[chordIndex] ? chordIndex : HOME_INDEX];
 }
 
-/** Settori dell'arco di bass e lead: { display, degree } x 5, gradi relativi all'accordo. */
-export function melodicNotes(scale, chordIndex) {
+/** MIDI della radice dell'accordo nell'ottava sopra `floor`. */
+const rootMidi = (c, floor) => floor + ((((Note.chroma(c.root) - floor) % 12) + 12) % 12);
+
+// bass: 3 settori, radice, terza e quinta (del tipo di accordo)
+const CHORD_TRIAD = {
+  maj7: { notes: ['1P', '3M', '5P'], degrees: ['1', '3', '5'] },
+  7: { notes: ['1P', '3M', '5P'], degrees: ['1', '3', '5'] },
+  m7: { notes: ['1P', '3m', '5P'], degrees: ['1', '♭3', '5'] },
+  m7b5: { notes: ['1P', '3m', '5d'], degrees: ['1', '♭3', '♭5'] },
+  dim7: { notes: ['1P', '3m', '5d'], degrees: ['1', '♭3', '♭5'] },
+};
+
+// arp: i settori sono pattern, non note. Ogni pattern è una sequenza di indici nelle note
+// dell'accordo di settima estese verso l'alto (0 = radice, 1 = terza, 2 = quinta, 3 = settima,
+// 4 = radice un'ottava sopra, ...), suonata a sedicesimi e agganciata alla griglia del transport.
+export const ARP_PATTERNS = [
+  { display: 'up', steps: [0, 1, 2, 3, 4, 5, 6, 7] },
+  { display: 'down', steps: [7, 6, 5, 4, 3, 2, 1, 0] },
+  { display: 'up-dn', steps: [0, 1, 2, 3, 4, 3, 2, 1] },
+  { display: 'pedal', steps: [0, 2, 0, 3, 0, 4, 0, 3] }, // torna sempre sulla radice
+  { display: 'skip', steps: [0, 2, 1, 3, 2, 4, 3, 5] },
+];
+const ARP_TONES = {
+  maj7: ['1P', '3M', '5P', '7M'],
+  7: ['1P', '3M', '5P', '7m'],
+  m7: ['1P', '3m', '5P', '7m'],
+  m7b5: ['1P', '3m', '5d', '7m'],
+  dim7: ['1P', '3m', '5d', '6M'],
+};
+
+/** Settori dell'arco: bass (1 3 5 dell'accordo) o arp (pattern). { display, degree } */
+export function melodicNotes(scale, chordIndex, role) {
+  if (role === 'arp') return ARP_PATTERNS.map(({ display }) => ({ display, degree: '' }));
   const c = refChord(scale, chordIndex);
-  if (!c) return scaleNotes(validScale(scale));
-  const { notes, degrees } = CHORD_PENTA[c.type];
+  const { notes, degrees } = CHORD_TRIAD[c.type];
   return notes.map((iv, i) => ({ display: prettyNote(Note.simplify(Note.transpose(c.root, iv))), degree: degrees[i] }));
 }
 
-/** Nota MIDI del settore `index`: radice dell'accordo nell'ottava sopra `floor`, poi la sua pentatonica. */
+/** bass: nota MIDI del settore `index` (radice nell'ottava sopra `floor`, poi terza e quinta). */
 export function melodicMidi(scale, chordIndex, index, floor) {
   const c = refChord(scale, chordIndex);
-  if (!c) return scaleMidi(validScale(scale), index, floor);
-  const semis = CHORD_PENTA[c.type].notes.map((iv) => Interval.semitones(iv));
-  const n = semis.length;
-  const root = floor + ((((Note.chroma(c.root) - floor) % 12) + 12) % 12);
-  return root + semis[index % n] + 12 * Math.floor(index / n);
+  const semis = CHORD_TRIAD[c.type].notes.map((iv) => Interval.semitones(iv));
+  return rootMidi(c, floor) + semis[index % semis.length] + 12 * Math.floor(index / semis.length);
+}
+
+/** arp: nota MIDI del pattern `pattern` al sedicesimo `step`, sull'accordo corrente. */
+export function arpMidi(scale, chordIndex, pattern, step, floor) {
+  const c = refChord(scale, chordIndex);
+  const semis = ARP_TONES[c.type].map((iv) => Interval.semitones(iv));
+  const steps = (ARP_PATTERNS[pattern] || ARP_PATTERNS[0]).steps;
+  const k = steps[step % steps.length];
+  return rootMidi(c, floor) + semis[k % semis.length] + 12 * Math.floor(k / semis.length);
 }

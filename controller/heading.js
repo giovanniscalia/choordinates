@@ -44,7 +44,7 @@ export function relativeAngle(heading, center) {
 /** Selettore di settore con isteresi: serve superare il confine di HYSTERESIS_DEG per cambiare. */
 export class SectorTracker {
   constructor(start = 0, count = SECTOR_COUNT) { this.sector = start; this.count = count; }
-  /** numero di settori sull'arco: 7 (accordi, batteria) o le note della scala (bass, lead) */
+  /** numero di settori sull'arco: 7 (accordi, batteria) le note dell'accordo (bass) o i pattern (arp) */
   setCount(n) { this.count = n; this.sector = Math.min(this.sector, n - 1); }
   update(angle) {
     const deg = 180 / this.count;

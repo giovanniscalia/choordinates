@@ -1,5 +1,5 @@
 // Display LCD della bussola: arco VU meter, ago, meter (flt, rev, vib) e nome di ciò che si punta.
-// L'arco ha tanti settori quanti gli elementi: 7 accordi (harmony), le parti (drums), le note della scala (bass, lead).
+// L'arco ha tanti settori quanti gli elementi: 7 accordi (harmony), le parti (drums), le note dell'accordo (bass), i pattern (arp).
 // Lo usano il controller (un ago, il proprio) e l'host (un pannello per strumento, un ago per giocatore).
 import './display.css';
 import { SECTOR_COUNT, chordsFor } from './chords.js';
@@ -193,7 +193,7 @@ export function createDisplay(root) {
     /** host: settori che stanno suonando */
     setPlaying(list) { playing = new Set(list); render(); },
     setActive(set) { active = new Set(set); render(); },
-    /** elementi dell'arco: accordi (harmony) o note della scala (bass, lead), { display, degree } */
+    /** elementi dell'arco: accordi (harmony), note (bass) o pattern (arp), { display, degree } */
     setChords(list) { chords = list; setMode(mode); },
     setMeters({ filter, reverb, vib }) { setMeter('filter', filter); setMeter('reverb', reverb); setMeter('vib', vib); },
     setStatus({ connected, role, tag, bpm, right, sim, octave }) {

@@ -26,7 +26,7 @@ const engine = new Engine({
     led.classList.add('on');
     setTimeout(() => led.classList.remove('on'), beat === 0 ? 140 : 70);
   },
-  // bass e lead seguono l'accordo di harmony: si aggiornano i pannelli e i controller
+  // bass e arp seguono l'accordo di harmony: si aggiornano i pannelli e i controller
   onHarmony: (chord) => { panels.setChord(chord); pushState(); },
 });
 

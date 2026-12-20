@@ -1,6 +1,6 @@
 // Costanti condivise tra controller, host e server.
 
-export const ROLES = ['harmony', 'bass', 'lead', 'drums'];
+export const ROLES = ['harmony', 'bass', 'arp', 'drums'];
 
 export const DEFAULT_BPM = 100;
 export const MIN_BPM = 40;
@@ -28,8 +28,8 @@ export const cutoffFromX = (x) =>
 // Valori "neutri" degli effetti, per ruolo
 export const NEUTRAL_FX = {
   harmony: { x: 0.57, y: 0.4 }, // pad: cutoff ~2 kHz, hall al 40%
-  bass: { x: 0.8, y: 0.12 },
-  lead: { x: 0.9, y: 0.28 }, // ~8 kHz: lascia passare la brillantezza FM
+  bass: { x: 0.8, y: 0 }, // il basso non ha riverbero: y resta a 0
+  arp: { x: 0.72, y: 0.3 }, // ~3.5 kHz: pluck morbido, dietro al pad
   drums: { x: 0.8, y: 0.25 },
 };
 

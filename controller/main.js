@@ -5,7 +5,7 @@ import { ROLES, NEUTRAL_FX, SEND_HZ, FX_RESET_S, clamp, clamp01 } from '../share
 import { HOME_INDEX, SECTOR_COUNT, chordsFor, melodicNotes } from '../shared/chords.js';
 import { DRUM_PARTS, DRUM_COUNT } from '../shared/drums.js';
 import {
-  MELODIC_ROLES, OCTAVE_RANGE, validScale, scaleLabel, scaleSteps,
+  MELODIC_ROLES, OCTAVE_RANGE, validScale, scaleLabel,
 } from '../shared/keys.js';
 import { CircularEMA, SectorTracker, relativeAngle, wrap360 } from './heading.js';
 import { createSensors } from './sensors.js';
@@ -26,11 +26,11 @@ const S = {
   role: 'harmony', name: '', joined: false,
   online: false, host: false, bpm: 100,
   scale: validScale(null), // key decisa dall'host
-  chord: null, // accordo di harmony seguito da bass e lead (null = tonica)
+  chord: null, // accordo di harmony seguito da bass e arp (null = tonica)
   sim: false, simHeading: 0, simShake: false,
   center: null, angle: 90, sector: HOME_INDEX,
-  holding: false, // dito sul pad (harmony, bass, lead)
-  octave: 0, // bass e lead
+  holding: false, // dito sul pad (harmony, bass, arp)
+  octave: 0, // bass e arp
   fx: { active: false, x: 0, y: 0 }, fxDisp: { ...NEUTRAL_FX.harmony }, fxFrom: null,
   shake: 0, shakeEnv: 0,
   drums: new Set(), // parti della batteria accese
@@ -125,7 +125,7 @@ function applyState(s) {
     const c = Number.isInteger(s.chord) ? s.chord : null;
     const changed = c !== S.chord;
     S.chord = c;
-    if (changed && S.joined && melodic()) display.setChords(melodicNotes(S.scale, S.chord));
+    if (changed && S.joined && melodic()) display.setChords(melodicNotes(S.scale, S.chord, S.role));
   }
   if (S.joined) display.setStatus({ bpm: S.bpm });
   showConnection();
@@ -157,7 +157,7 @@ function startPlay() {
     play: () => { S.holding = true; playAimed(); },
     stop: () => { S.holding = false; net.send(MSG.CHORD_OFF, {}); },
     fxStart: () => { S.fx.active = true; S.fxFrom = null; net.send(MSG.FX_START, {}); },
-    fx: (x, y) => { S.fx.x = x; S.fx.y = y; S.fxDisp.x = x; S.fxDisp.y = y; },
+    fx: (x, y) => { if (S.role === 'bass') y = 0; /* il basso non ha riverbero */ S.fx.x = x; S.fx.y = y; S.fxDisp.x = x; S.fxDisp.y = y; },
     fxEnd: () => endFx(),
     drumToggle: () => toggleDrum(S.sector),
   });
@@ -189,15 +189,16 @@ function setupRole() {
 function applyScale() {
   if (S.role === 'harmony') display.setChords(chordsFor(S.scale));
   if (melodic()) {
-    tracker.setCount(scaleSteps(S.scale));
+    const notes = melodicNotes(S.scale, S.chord, S.role);
+    tracker.setCount(notes.length); // bass 3 (1 3 5), arp un settore per pattern
     S.sector = tracker.sector;
-    display.setChords(melodicNotes(S.scale, S.chord));
+    display.setChords(notes);
   }
   const tag = S.role === 'drums' ? 'drums' : `${S.role} ${scaleLabel(S.scale)}`;
   display.setStatus({ role: S.role, tag });
 }
 
-/** Suona ciò che si punta: accordo (harmony) o nota (bass, lead). */
+/** Suona ciò che si punta: accordo (harmony), nota (bass) o pattern (arp). */
 function playAimed() {
   if (S.role === 'harmony') net.send(MSG.CHORD_ON, { index: S.sector });
   else if (melodic()) net.send(MSG.BASS_NOTE, { index: S.sector, octave: S.octave });
@@ -282,7 +283,7 @@ function frame(t) {
     if (S.sector !== prev) {
       navigator.vibrate?.(8);
       if (S.role === 'drums') updateDrums();
-      // bass e lead: col dito giù, puntare un'altra nota la suona legata
+      // bass e arp: col dito giù, puntare un altro settore cambia nota (legata) o pattern
       if (melodic() && S.holding) playAimed();
     }
   }

@@ -60,7 +60,7 @@ io.on('connection', (socket) => {
     if (Number.isFinite(s?.bpm)) room.bpm = clamp(Math.round(s.bpm), MIN_BPM, MAX_BPM);
     if (typeof s?.running === 'boolean') room.running = s.running;
     if (s?.scale) room.scale = validScale(s.scale);
-    // accordo seguito da bass e lead (indice nell'arco di harmony, null = tonica)
+    // accordo seguito da bass e arp (indice nell'arco di harmony, null = tonica)
     if (s && 'chord' in s) room.chord = Number.isInteger(s.chord) && s.chord >= 0 && s.chord < SECTOR_COUNT ? s.chord : null;
     broadcastState();
   });

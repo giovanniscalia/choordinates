@@ -17,6 +17,3 @@ export const DRUM_PARTS = [
 ];
 
 export const DRUM_COUNT = DRUM_PARTS.length;
-
-// Basso: ritmo fisso (3 note per battuta, deep house); la nota la sceglie la bussola.
-export const BASS_PATTERN = '..X....x..x.....';
